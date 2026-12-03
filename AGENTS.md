@@ -26,6 +26,7 @@ AUTH_SECRET=<64 caractères hexadécimaux>
 ADMIN_EMAIL=admin@exemple.org
 ADMIN_PASSWORD_HASH=<sortie de pnpm hash:password, avec les $ échappés en \$>
 GROQ_API_KEY=<clé Groq pour MR BLUE>
+GEMINI_API_KEY=<clé Gemini pour la génération de formations (GOOGLE_GENERATIVE_AI_API_KEY accepté aussi)>
 ```
 
 Piège : Next.js remplace les `$` dans `.env.local` (même entre guillemets). Un hash bcrypt

@@ -7,7 +7,7 @@ import { inputCls, labelCls, btnPrimary } from "@/components/admin/ui";
 const PROVIDER_INFO = {
 	google: {
 		label: "Google Gemini",
-		help: "Le PDF est envoyé directement au modèle (lecture native des PDF). Clé : GOOGLE_GENERATIVE_AI_API_KEY.",
+		help: "Le PDF est envoyé directement au modèle (lecture native des PDF). Clé : GEMINI_API_KEY (ou GOOGLE_GENERATIVE_AI_API_KEY).",
 	},
 	groq: {
 		label: "Groq",
@@ -93,7 +93,7 @@ export default function AiSettingsPanel() {
 							<label className={labelCls}>{PROVIDER_INFO[key]?.label || key}</label>
 							<input value={form.models?.[key] || ""}
 								onChange={(e) => setForm((f) => ({ ...f, models: { ...f.models, [key]: e.target.value } }))}
-								placeholder={key === "google" ? "gemini-2.5-flash" : "llama-3.3-70b-versatile"}
+								placeholder={key === "google" ? "gemini-3.8-flash" : "openai/gpt-oss-120b"}
 								className={inputCls} />
 						</div>
 					))}
