@@ -3,6 +3,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import PropTypes from "prop-types";
 import BlurImage from "@/public/image/placeholder/blur.jpg";
+import Icon from "@/components/ui/Icon";
 
 export default function ProjectCard({ project, index, activeCategory }) {
 	if (!project.category?.includes(Number(activeCategory))) return null;
@@ -49,7 +50,7 @@ export default function ProjectCard({ project, index, activeCategory }) {
 							))}
 						</div>
 						<span className="text-[var(--color-secondary)] text-sm font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
-							Voir →
+							<span className="inline-flex items-center gap-1">Voir <Icon name="arrow-right" size={14} /></span>
 						</span>
 					</div>
 				</div>

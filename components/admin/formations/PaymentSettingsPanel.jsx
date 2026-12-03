@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
+import Icon from "@/components/ui/Icon";
 import { motion } from "framer-motion";
 import { getAdminSettings, saveSiteSetting } from "@/lib/store";
 import LastModified from "@/components/admin/LastModified";
@@ -129,10 +130,10 @@ export default function PaymentSettingsPanel() {
         {error && <p className="text-sm text-red-500 bg-red-50 rounded-xl px-4 py-2">{error}</p>}
         <div className="flex flex-wrap gap-3">
           <motion.button onClick={save} disabled={saving} whileHover={{ scale: 1.02 }} className={btnPrimary}>
-            {saving ? "Enregistrement…" : saved ? "✓ Enregistré" : "Enregistrer"}
+            {saving ? "Enregistrement…" : saved ? "Enregistré" : "Enregistrer"}
           </motion.button>
           <button onClick={reset} className="px-5 py-2.5 border border-gray-200 rounded-xl text-gray-600 text-sm hover:bg-gray-50 transition-colors">
-            ↺ Rétablir par défaut
+            <Icon name="rotate-ccw" size={14} className="inline-block align-[-0.15em] mr-1" /> Rétablir par défaut
           </button>
         </div>
       </div>

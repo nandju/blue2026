@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Icon from "@/components/ui/Icon";
 import { motion } from "framer-motion";
 import { membersBulk } from "@/lib/store";
 import { inputCls, labelCls, btnPrimary } from "@/components/admin/ui";
@@ -76,7 +77,7 @@ export default function MemberImport({ onClose, onDone }) {
         className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-bold text-gray-900">Importer des membres (CSV)</h3>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl">✕</button>
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 min-w-10 min-h-10 flex items-center justify-center rounded-lg hover:bg-gray-100" aria-label="Fermer"><Icon name="x" size={20} /></button>
         </div>
 
         {!report && (

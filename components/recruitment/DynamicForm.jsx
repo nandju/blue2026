@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import Icon from "@/components/ui/Icon";
 import { submitApplication } from "@/lib/store";
 import { isValidCiPhone, DISPLAY_ONLY_TYPES, FILE_KINDS, fmtDateTime } from "@/lib/recruitmentModel";
 
@@ -98,7 +99,7 @@ export default function DynamicForm({ form, mode = "public", submitLabel = "Envo
 	if (done) {
 		return (
 			<div className="text-center py-8">
-				<div className="w-16 h-16 mx-auto rounded-full bg-[var(--color-secondary)]/15 text-[var(--color-secondary)] flex items-center justify-center text-3xl">✓</div>
+				<div className="w-16 h-16 mx-auto rounded-full bg-[var(--color-secondary)]/15 text-[var(--color-secondary)] flex items-center justify-center"><Icon name="check" size={30} /></div>
 				<p className="mt-5 text-[var(--color-dark)] font-semibold whitespace-pre-line">{done.message}</p>
 				{(done.afterSubmitButtons || []).length > 0 && (
 					<div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -109,7 +110,7 @@ export default function DynamicForm({ form, mode = "public", submitLabel = "Envo
 										? "border-2 border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white"
 										: "bg-[var(--color-primary)] text-white hover:bg-[var(--color-secondary)]"
 								}`}>
-								{b.label} ↗
+								{b.label} <Icon name="arrow-up-right" size={14} />
 							</a>
 						))}
 					</div>
@@ -181,7 +182,7 @@ export default function DynamicForm({ form, mode = "public", submitLabel = "Envo
 								<label className={`flex items-center justify-center gap-2 border-2 border-dashed rounded-xl px-4 py-5 text-sm cursor-pointer transition-colors ${files[f.id] ? "border-[var(--color-secondary)] bg-[var(--color-secondary)]/5 text-[var(--color-secondary)]" : "border-[rgb(var(--color-primary-rgb)/0.2)] text-gray-500 hover:border-[var(--color-primary)]/50"}`}>
 									<input type="file" className="sr-only" accept={fileAccept(f)} disabled={mode !== "public"}
 										onChange={(e) => setFile(f.id, e.target.files?.[0] || null)} />
-									{files[f.id] ? `📎 ${files[f.id].name}` : "📎 Choisir un fichier"}
+									<Icon name="paperclip" size={15} /> {files[f.id] ? files[f.id].name : "Choisir un fichier"}
 								</label>
 								<p className="mt-1 text-xs text-gray-400">{fileHelp(f)}</p>
 							</div>

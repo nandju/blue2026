@@ -2,16 +2,12 @@
 import { useEffect } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-	faShirt,
-	faArrowRight,
-} from "@fortawesome/free-solid-svg-icons";
+import Icon from "@/components/ui/Icon";
 
 import PageHero, { HeroButton } from "@/components/PageHero";
 import SectionHeader from "@/components/SectionHeader";
 import { useContent } from "@/components/SiteContentProvider";
-import { contentIcon } from "@/lib/content/icons";
+import { contentIconName } from "@/lib/content/icons";
 
 export default function BenevolatPage() {
 	const c = useContent("benevolat") || {};
@@ -55,7 +51,7 @@ export default function BenevolatPage() {
 								viewport={{ once: true, margin: "-60px" }}
 								transition={{ delay: i * 0.08, duration: 0.5 }}>
 								<span className="inline-flex w-12 h-12 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] text-white items-center justify-center text-xl">
-									<FontAwesomeIcon icon={contentIcon(f.icon)} />
+									<Icon name={contentIconName(f.icon)} />
 								</span>
 								<h3 className="mt-4 font-bold text-[var(--color-dark)]">{f.title}</h3>
 								<p className="mt-2 text-sm text-gray-600 leading-relaxed">{f.text}</p>
@@ -95,7 +91,7 @@ export default function BenevolatPage() {
 							initial={{ opacity: 0 }}
 							whileInView={{ opacity: 1 }}
 							viewport={{ once: true }}>
-							<FontAwesomeIcon icon={faShirt} className="text-[var(--color-secondary)] text-2xl shrink-0" />
+							<Icon name="shirt" size={24} className="text-[var(--color-secondary)] shrink-0" />
 							<p className="text-white/80 text-sm leading-relaxed">{steps.transparency}</p>
 						</motion.div>
 					)}
@@ -117,14 +113,14 @@ export default function BenevolatPage() {
 						viewport={{ once: true, margin: "-60px" }}
 						transition={{ duration: 0.5 }}>
 						<span className="inline-flex w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] text-white items-center justify-center text-2xl shadow-lg">
-							<FontAwesomeIcon icon={faArrowRight} />
+							<Icon name="arrow-right" size={16} />
 						</span>
 						{recruit.cta?.href && (
 							<Link
 								href={recruit.cta.href}
 								className="mt-7 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-secondary)] text-white px-8 py-3.5 text-sm font-semibold hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300">
 								{recruit.cta.label}
-								<FontAwesomeIcon icon={faArrowRight} />
+								<Icon name="arrow-right" size={16} />
 							</Link>
 						)}
 					</motion.div>
@@ -138,7 +134,7 @@ export default function BenevolatPage() {
 						initial={{ opacity: 0, y: 20 }}
 						whileInView={{ opacity: 1, y: 0 }}
 						viewport={{ once: true }}>
-						<p className="text-4xl mb-4">💬</p>
+						<div className="flex justify-center mb-4 text-[var(--color-primary)]"><Icon name="messages-square" size={40} /></div>
 						<h2 className="text-2xl md:text-3xl font-bold text-[var(--color-dark)]">
 							{mrblue.title}
 						</h2>

@@ -1,8 +1,7 @@
 "use client";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowRight, faUsers } from "@fortawesome/free-solid-svg-icons";
+import Icon from "@/components/ui/Icon";
 
 import SectionHeader from "@/components/SectionHeader";
 import { useContent } from "@/components/SiteContentProvider";
@@ -26,14 +25,14 @@ export default function CommunitySection() {
 					viewport={{ once: true, margin: "-60px" }}
 					transition={{ duration: 0.5 }}>
 					<span className="inline-flex w-16 h-16 rounded-3xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] text-white items-center justify-center text-3xl shadow-lg">
-						<FontAwesomeIcon icon={faUsers} />
+						<Icon name="users" />
 					</span>
 					{c.cta?.href && (
 						<Link
 							href={c.cta.href}
 							className="mt-7 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-secondary)] text-white px-8 py-3.5 text-sm font-semibold hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300">
-							{c.cta.label || "Rejoindre →"}
-							<FontAwesomeIcon icon={faArrowRight} />
+							{c.cta.label || "Rejoindre"}
+							<Icon name="arrow-right" size={16} />
 						</Link>
 					)}
 				</motion.div>

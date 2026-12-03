@@ -6,6 +6,7 @@ import Link from "next/link";
 import PageHero from "@/components/PageHero";
 import { getProjects } from "@/lib/store";
 import { useContent } from "@/components/SiteContentProvider";
+import Icon from "@/components/ui/Icon";
 
 export default function ArchivePage() {
 	const arch = useContent("projectsPage.archive") || {};
@@ -62,7 +63,7 @@ export default function ArchivePage() {
 											<Link
 												href={`/projects/${project.slug}`}
 												className="text-[var(--color-primary)] font-semibold hover:text-[var(--color-secondary)] transition-colors whitespace-nowrap">
-												Voir →
+												<span className="inline-flex items-center gap-1">Voir <Icon name="arrow-right" size={14} /></span>
 											</Link>
 										</td>
 									</motion.tr>

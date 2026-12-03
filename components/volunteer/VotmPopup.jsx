@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import Icon from "@/components/ui/Icon";
 import { motion } from "framer-motion";
 import PetalsCelebration from "@/components/volunteer/PetalsCelebration";
 import { votmTexts } from "@/lib/volunteerModel";
@@ -60,20 +61,20 @@ export default function VotmPopup({ volunteer, petals = false, onClose }) {
               onClick={onClose}
               aria-label="Fermer"
               className="absolute top-4 right-4 text-white/70 hover:text-white transition-colors text-xl">
-              ✕
+              <Icon name="x" size={18} />
             </button>
             <motion.div
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ delay: 0.2, type: "spring" }}
               className="inline-flex items-center gap-2 bg-white/20 rounded-full px-4 py-1.5 text-white text-xs font-medium mb-4">
-              <span>🌟</span>
+              <Icon name="star" size={22} />
               <span>{texts.badge}</span>
             </motion.div>
             <h2 className="text-white text-2xl font-bold">
               {volunteer.firstName} {volunteer.lastName}
             </h2>
-            {volunteer.location && <p className="text-white/80 text-sm mt-1">📍 {volunteer.location}</p>}
+            {volunteer.location && <p className="text-white/80 text-sm mt-1"><Icon name="map-pin" size={14} className="inline-block align-[-0.15em] mr-1" />{volunteer.location}</p>}
           </div>
 
           <div className="flex justify-center -mt-12 mb-4 relative z-10">

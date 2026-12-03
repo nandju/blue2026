@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useMemo, useCallback } from "react";
+import Icon from "@/components/ui/Icon";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   listVolunteers,
@@ -78,7 +79,7 @@ function TextField({ label, field, form, setForm, max = 120, placeholder }) {
             type="button"
             className={btnGhost}
             onClick={() => setForm((f) => ({ ...f, texts: { ...f.texts, [field]: null } }))}>
-            ↺ Rétablir par défaut
+            <Icon name="rotate-ccw" size={14} className="inline-block align-[-0.15em] mr-1" /> Rétablir par défaut
           </button>
         )}
       </div>
@@ -155,7 +156,7 @@ export default function AdminVolunteerPage() {
       const extra = res.unpublished?.length
         ? ` — ${res.unpublished.join(", ")} n'est plus publié(e)`
         : "";
-      setMessage({ type: "ok", text: `✓ Fiche enregistrée${extra}` });
+      setMessage({ type: "ok", text: `Fiche enregistrée${extra}` });
     } catch (e) {
       setMessage({ type: "error", text: e.message });
     } finally {
@@ -169,7 +170,7 @@ export default function AdminVolunteerPage() {
       await deleteVolunteer(v.id);
       await reload();
       if (form?.id === v.id) { setForm(NEW_FORM()); setIsNew(true); }
-      setMessage({ type: "ok", text: "✓ Fiche supprimée" });
+      setMessage({ type: "ok", text: "Fiche supprimée" });
     } catch (e) {
       setMessage({ type: "error", text: e.message });
     }
@@ -180,7 +181,7 @@ export default function AdminVolunteerPage() {
       const res = await duplicateVolunteer(v.id);
       await reload();
       select(res.record);
-      setMessage({ type: "ok", text: "✓ Fiche dupliquée en brouillon — choisissez le mois" });
+      setMessage({ type: "ok", text: "Fiche dupliquée en brouillon — choisissez le mois" });
     } catch (e) {
       setMessage({ type: "error", text: e.message });
     }
@@ -190,7 +191,7 @@ export default function AdminVolunteerPage() {
     try {
       const res = await republishVolunteerNotify(form.id);
       setForm(normalizeVolunteer(res.record));
-      setMessage({ type: "ok", text: `✓ Notification republiée (version ${res.record.notifyVersion}) — tous les visiteurs la reverront` });
+      setMessage({ type: "ok", text: `Notification republiée (version ${res.record.notifyVersion}) — tous les visiteurs la reverront` });
     } catch (e) {
       setMessage({ type: "error", text: e.message });
     }
@@ -318,7 +319,7 @@ export default function AdminVolunteerPage() {
           </div>
           <div className="flex items-center gap-3 flex-wrap border-t border-gray-100 pt-4">
             <button type="button" className={btnSecondary} onClick={handleRepublish} disabled={isNew}>
-              ↻ Republier la notification
+              <Icon name="refresh" size={14} className="inline-block align-[-0.15em] mr-1" /> Republier la notification
             </button>
             <p className="text-xs text-gray-500">
               Version {form.notifyVersion} — tous les visiteurs reverront la notification (clé <code>blue_votm_{form.id ?? "…"}_v{form.notifyVersion}</code>).
@@ -383,7 +384,7 @@ export default function AdminVolunteerPage() {
             {saving ? "Enregistrement…" : isNew ? "Créer la fiche" : "Enregistrer"}
           </motion.button>
           <button type="button" className={btnSecondary} onClick={() => setPreview(true)}>
-            👁 Prévisualiser
+            <Icon name="eye" size={15} className="inline-block align-[-0.15em] mr-1" /> Prévisualiser
           </button>
         </div>
         {message && (

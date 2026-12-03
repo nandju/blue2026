@@ -9,6 +9,9 @@ import DynamicForm from "@/components/recruitment/DynamicForm";
 import { getRecruitment } from "@/lib/store";
 import { useContent } from "@/components/SiteContentProvider";
 import { fmtDateTime, closedMessage } from "@/lib/recruitmentModel";
+import Icon from "@/components/ui/Icon";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 
 const BADGES = {
 	open: { label: "Ouvert", cls: "bg-emerald-100 text-emerald-700" },
@@ -17,7 +20,7 @@ const BADGES = {
 	full: { label: "Complet", cls: "bg-red-100 text-red-600" },
 };
 
-const BUTTON_ICONS = { whatsapp: "💬", form: "📋", document: "📄", link: "🔗" };
+const BUTTON_ICONS = { whatsapp: null, form: "clipboard-list", document: "file-text", link: "link-2" };
 
 /** Texte long simple : paragraphes, listes « - » et **gras**. */
 function RichText({ text = "" }) {
@@ -62,10 +65,10 @@ export default function RecrutementDetailPage() {
 		return (
 			<main className="min-h-[60vh] flex items-center justify-center bg-[#f4f9fd]">
 				<div className="text-center px-6">
-					<p className="text-5xl mb-5">📣</p>
+					<div className="flex justify-center mb-5 text-[var(--color-primary)]"><Icon name="megaphone" size={44} /></div>
 					<h1 className="text-2xl font-bold text-[var(--color-dark)]">{error}</h1>
-					<Link href="/recrutement" className="mt-6 inline-block rounded-full bg-[var(--color-primary)] text-white px-8 py-3 text-sm font-semibold hover:bg-[var(--color-secondary)] transition-colors">
-						{detail.backLabel || "← Tous les recrutements"}
+					<Link href="/recrutement" className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-[var(--color-primary)] text-white px-8 py-3 text-sm font-semibold hover:bg-[var(--color-secondary)] transition-colors">
+						<Icon name="arrow-left" size={15} /> {detail.backLabel || "Tous les recrutements"}
 					</Link>
 				</div>
 			</main>
@@ -94,13 +97,13 @@ export default function RecrutementDetailPage() {
 					</div>
 				)}
 				<div className="relative mx-auto max-w-7xl px-6 md:px-8 py-16 md:py-24">
-					<Link href="/recrutement" className="text-white/70 text-sm hover:text-white transition-colors">
-						{detail.backLabel || "← Tous les recrutements"}
+					<Link href="/recrutement" className="inline-flex items-center gap-1.5 text-white/70 text-sm hover:text-white transition-colors">
+						<Icon name="arrow-left" size={14} /> {detail.backLabel || "Tous les recrutements"}
 					</Link>
 					<div className="mt-6 flex flex-wrap items-center gap-3">
 						<span className="px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-white">{form.type}</span>
 						<span className={`px-3 py-1 rounded-full text-xs font-semibold ${badge.cls}`}>{badge.label}</span>
-						{form.featured && <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[var(--color-secondary)] text-white">★ À la une</span>}
+						{form.featured && <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--color-secondary)] text-white"><Icon name="star" size={11} /> À la une</span>}
 					</div>
 					<motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mt-4 text-3xl md:text-5xl font-extrabold max-w-3xl">
 						{form.title}
@@ -146,7 +149,7 @@ export default function RecrutementDetailPage() {
 					) : (
 						<motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
 							className="bg-white rounded-3xl border border-[var(--color-primary)]/10 p-7 text-center">
-							<p className="text-4xl mb-4">{form.status === "announced" ? "🗓️" : "🔒"}</p>
+							<div className="flex justify-center mb-4 text-gray-300"><Icon name={form.status === "announced" ? "calendar-days" : "lock"} size={40} /></div>
 							<p className="text-[var(--color-dark)] font-semibold">{closedMessage(form, form.status)}</p>
 						</motion.section>
 					)}
@@ -160,7 +163,7 @@ export default function RecrutementDetailPage() {
 											? "bg-white border-2 border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white"
 											: "bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-secondary)] text-white hover:shadow-lg hover:-translate-y-0.5"
 									}`}>
-									<span>{BUTTON_ICONS[b.icon] || "🔗"}</span> {b.label} ↗
+									{b.icon === "whatsapp" ? <FontAwesomeIcon icon={faWhatsapp} className="text-base" /> : <Icon name={BUTTON_ICONS[b.icon] || "link-2"} size={16} />} {b.label} <Icon name="arrow-up-right" size={14} />
 								</a>
 							))}
 						</div>

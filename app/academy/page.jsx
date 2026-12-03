@@ -8,6 +8,7 @@ import { useContent } from "@/components/SiteContentProvider";
 import LearnerBanner from "@/components/academy/LearnerBanner";
 import PageHero from "@/components/PageHero";
 import SectionHeader from "@/components/SectionHeader";
+import Icon from "@/components/ui/Icon";
 
 import HeroImg from "@/public/ong_blue/images/illustrations/page-landing/blue_training_1.png";
 
@@ -72,7 +73,7 @@ export default function AcademyPage() {
         <div className="mx-auto max-w-5xl px-6 flex flex-col md:flex-row items-center justify-center gap-4 md:gap-10">
           {PERKS.map((p) => (
             <p key={p} className="flex items-center gap-2.5 text-white/85 text-sm text-center md:text-left">
-              <span className="w-5 h-5 rounded-full bg-[var(--color-secondary)]/30 text-[var(--color-secondary)] flex items-center justify-center text-[10px] shrink-0">✓</span>
+              <span className="w-5 h-5 rounded-full bg-[var(--color-secondary)]/30 text-[var(--color-secondary)] flex items-center justify-center shrink-0"><Icon name="check" size={11} strokeWidth={2.5} /></span>
               {p}
             </p>
           ))}
@@ -83,7 +84,7 @@ export default function AcademyPage() {
       <section className="bg-[rgb(var(--color-secondary-rgb)/0.1)] border-b border-[rgb(var(--color-secondary-rgb)/0.2)]">
         <div className="mx-auto max-w-6xl px-6 md:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-sm font-semibold text-[var(--color-navy)] flex items-center gap-2">
-            <span className="text-lg">🎓</span>
+            <Icon name="graduation-cap" size={18} className="shrink-0" />
             {memberBanner.text || "Membres actifs : toutes les formations sont gratuites"}
           </p>
           <Link
@@ -142,7 +143,7 @@ export default function AcademyPage() {
           <div className="mt-10 pb-10">
             {error ? (
               <div className="text-center py-20">
-                <p className="text-4xl mb-4">🌊</p>
+                <div className="flex justify-center mb-4 text-[var(--color-primary)]/40"><Icon name="waves" size={44} /></div>
                 <p className="text-lg text-gray-600 font-medium">Le catalogue est momentanément indisponible</p>
                 <p className="text-sm text-gray-400 mt-2">Vérifiez votre connexion puis réessayez.</p>
                 <button
@@ -166,7 +167,7 @@ export default function AcademyPage() {
               </div>
             ) : filtered.length === 0 ? (
               <div className="text-center py-20 text-gray-400">
-                <p className="text-4xl mb-4">📚</p>
+                <div className="flex justify-center mb-4"><Icon name="book" size={44} /></div>
                 <p className="text-lg">Aucune formation trouvée</p>
               </div>
             ) : (
@@ -184,7 +185,7 @@ export default function AcademyPage() {
                         <div className="absolute top-4 right-4 w-20 h-20 rounded-full border-2 border-white" />
                         <div className="absolute -bottom-4 -left-4 w-32 h-32 rounded-full border-2 border-white" />
                       </div>
-                      <span className="text-white text-5xl relative z-10">🌿</span>
+                      <span className="text-white relative z-10"><Icon name="leaf" size={44} /></span>
                     </div>
                     <div className="p-5">
                       <div className="flex items-center justify-between mb-3">
@@ -200,7 +201,7 @@ export default function AcademyPage() {
                             {cardTexts.free || "Gratuit"}
                           </span>
                         )}
-                        <span className="text-gray-400 text-xs">⏱ {course.duration}</span>
+                        <span className="inline-flex items-center gap-1 text-gray-400 text-xs"><Icon name="clock" size={12} /> {course.duration}</span>
                       </div>
                       <h3 className="text-gray-900 font-bold text-base mb-2 group-hover:text-[var(--color-primary)] transition-colors leading-snug">{course.title}</h3>
                       <p className="text-gray-500 text-sm leading-relaxed line-clamp-2 mb-4">{course.description}</p>

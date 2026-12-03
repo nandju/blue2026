@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import Icon from "@/components/ui/Icon";
 import { motion } from "framer-motion";
 import { votmTexts } from "@/lib/volunteerModel";
 
@@ -32,7 +33,7 @@ export default function VotmBanner({ volunteer, onViewProfile, onClose }) {
           )}
         </span>
         <p className="text-white text-xs md:text-sm font-medium truncate">
-          🌟 {texts.bannerText}
+          <Icon name="star" size={18} className="shrink-0" /> {texts.bannerText}
         </p>
       </div>
       <div className="flex items-center gap-3 ml-4 shrink-0">
@@ -47,7 +48,7 @@ export default function VotmBanner({ volunteer, onViewProfile, onClose }) {
           onClick={onClose}
           aria-label="Fermer"
           className="text-white/70 hover:text-white text-sm transition-colors">
-          ✕
+          <Icon name="x" size={18} />
         </button>
       </div>
     </motion.div>

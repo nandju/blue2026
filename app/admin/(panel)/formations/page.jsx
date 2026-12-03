@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
+import Icon from "@/components/ui/Icon";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   getAdminCourses, deleteCourse,
@@ -55,7 +56,7 @@ function CourseManagement() {
         <h2 className="text-xl font-bold text-gray-900">Gestion des formations</h2>
         <div className="flex gap-2">
           <motion.button onClick={() => setGenerating(true)} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }} className={btnSecondary}>
-            📄 Créer depuis un PDF
+            <Icon name="file-text" size={15} className="inline-block align-[-0.15em] mr-1" /> Créer depuis un PDF
           </motion.button>
           <motion.button onClick={() => setEditing({ course: null, isNew: true })} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }} className={btnPrimary}>
             + Ajouter une formation
@@ -87,7 +88,7 @@ function CourseManagement() {
                   {(c.price_fcfa || 0) > 0
                     ? ` · ${Number(c.price_fcfa).toLocaleString("fr-FR")} FCFA`
                     : " · Gratuite"}
-                  {c.ai_provider ? ` · ✨ ${c.ai_provider}` : ""}
+                  {c.ai_provider ? ` · IA ${c.ai_provider}` : ""}
                 </p>
                 <LastModified at={c.updated_by ? c.updated_at : null} by={c.updated_by} className="mt-0.5" />
               </div>
@@ -157,7 +158,7 @@ function CertificateManagement() {
       <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Rechercher un apprenant..." className={`${inputCls} mb-4`} />
       {error && <p className="text-sm text-red-500 bg-red-50 rounded-xl px-4 py-3 mb-4">{error}</p>}
       {requests !== null && filtered.length === 0 ? (
-        <div className="text-center py-16 text-gray-400"><p className="text-3xl mb-2">🏆</p><p>Aucune demande</p></div>
+        <div className="text-center py-16 text-gray-400"><div className="flex justify-center mb-2"><Icon name="trophy" size={30} /></div><p>Aucune demande</p></div>
       ) : (
         <div className="space-y-3">
           {filtered.map((r) => (

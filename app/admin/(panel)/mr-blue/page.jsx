@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
+import Icon from "@/components/ui/Icon";
 import { getAdminSettings, saveSiteSetting } from "@/lib/store";
 import LastModified from "@/components/admin/LastModified";
 import { btnPrimary } from "@/components/admin/ui";
@@ -57,7 +58,7 @@ export default function MrBlueAdminPage() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0D6EBB] to-[#0DBD9F] flex items-center justify-center text-white font-bold text-sm">MB</div>
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0D6EBB] to-[#0DBD9F] flex items-center justify-center text-white"><Icon name="bot" size={18} /></div>
           <h2 className="text-xl font-bold text-gray-900">MR BLUE</h2>
           {(tab === "connaissances" || tab === "reglages") && (
             <LastModified at={entry?.updatedAt} by={entry?.updatedBy} />
@@ -65,7 +66,7 @@ export default function MrBlueAdminPage() {
         </div>
         {(tab === "connaissances" || tab === "reglages") && form && (
           <button onClick={save} disabled={saving} className={btnPrimary}>
-            {saving ? "Enregistrement…" : saved ? "✓ Enregistré" : "Enregistrer"}
+            {saving ? "Enregistrement…" : saved ? "Enregistré" : "Enregistrer"}
           </button>
         )}
       </div>

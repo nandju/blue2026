@@ -1,5 +1,6 @@
 "use client";
 import MoveButtons, { moveItem } from "@/components/admin/MoveButtons";
+import Icon from "@/components/ui/Icon";
 import { inputCls, labelCls } from "@/components/admin/ui";
 import { ONBOARDING_KEYS, ONBOARDING_LABELS } from "@/lib/mrblueModel";
 
@@ -96,7 +97,7 @@ export default function ChatSettingsPanel({ form, setForm }) {
               onMove={(a, b) => set("suggestions", moveItem(suggestions, a, b))} />
             <input value={s} onChange={(e) => setSuggestion(i, e.target.value)} className={inputCls} />
             <button type="button" onClick={() => set("suggestions", suggestions.filter((_, j) => j !== i))}
-              className="text-red-400 hover:text-red-600 text-sm px-1" aria-label="Supprimer">✕</button>
+              className="text-red-400 hover:text-red-600 text-sm px-1" aria-label="Supprimer"><Icon name="x" size={14} /></button>
           </div>
         ))}
         {suggestions.length < 10 && (

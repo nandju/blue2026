@@ -103,7 +103,7 @@ export default function AiSettingsPanel() {
 				{error && <p className="text-sm text-red-500 bg-red-50 rounded-xl px-4 py-2" role="alert">{error}</p>}
 				<div className="flex items-center gap-3">
 					<button onClick={save} disabled={saving} className={btnPrimary}>
-						{saving ? "Enregistrement…" : saved ? "✓ Enregistré" : "Enregistrer"}
+						{saving ? "Enregistrement…" : saved ? "Enregistré" : "Enregistrer"}
 					</button>
 				</div>
 			</div>

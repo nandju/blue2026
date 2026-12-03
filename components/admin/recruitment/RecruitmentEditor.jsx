@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import Icon from "@/components/ui/Icon";
 import MediaPicker from "@/components/admin/MediaPicker";
 import LastModified from "@/components/admin/LastModified";
 import FieldsBuilder from "./FieldsBuilder";
@@ -64,8 +65,8 @@ export default function RecruitmentEditor({ form, onSaved, onError, onSubmission
 		const bits = [];
 		if (d.published && !d.hidden) bits.push("Visible sur le site");
 		if (d.hidden) bits.push("Masqué");
-		if (d.visibleFrom || d.visibleUntil) bits.push(`Apparition ${fmtDateTime(toIso(d.visibleFrom))} → ${fmtDateTime(toIso(d.visibleUntil))}`);
-		if (d.applyFrom || d.applyUntil) bits.push(`Candidatures ${fmtDateTime(toIso(d.applyFrom))} → ${fmtDateTime(toIso(d.applyUntil))}`);
+		if (d.visibleFrom || d.visibleUntil) bits.push(`Apparition ${fmtDateTime(toIso(d.visibleFrom))} – ${fmtDateTime(toIso(d.visibleUntil))}`);
+		if (d.applyFrom || d.applyUntil) bits.push(`Candidatures ${fmtDateTime(toIso(d.applyFrom))} – ${fmtDateTime(toIso(d.applyUntil))}`);
 		bits.push(`${d.fields.length} champ(s) · ${d.buttons.length} bouton(s)`);
 		return bits.join(" · ");
 	}, [d]);
@@ -265,11 +266,11 @@ export default function RecruitmentEditor({ form, onSaved, onError, onSubmission
 						<div className="flex items-center gap-2 mb-5">
 							<button onClick={() => setPreviewMode("desktop")}
 								className={`px-4 py-1.5 rounded-full text-xs font-semibold ${previewMode === "desktop" ? "bg-[#0D6EBB] text-white" : "text-[#0D6EBB] border border-[#0D6EBB]/25"}`}>
-								🖥️ Ordinateur
+								<Icon name="monitor" size={14} className="inline-block align-[-0.15em] mr-1" /> Ordinateur
 							</button>
 							<button onClick={() => setPreviewMode("mobile")}
 								className={`px-4 py-1.5 rounded-full text-xs font-semibold ${previewMode === "mobile" ? "bg-[#0D6EBB] text-white" : "text-[#0D6EBB] border border-[#0D6EBB]/25"}`}>
-								📱 Mobile
+								<Icon name="smartphone" size={14} className="inline-block align-[-0.15em] mr-1" /> Mobile
 							</button>
 						</div>
 						<div className={`mx-auto bg-[#f4f9fd] rounded-2xl p-6 ${previewMode === "mobile" ? "max-w-sm" : "max-w-2xl"}`}>

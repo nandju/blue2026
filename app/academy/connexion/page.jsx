@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { learnerLogin } from "@/lib/store";
 import { useContent } from "@/components/SiteContentProvider";
+import Icon from "@/components/ui/Icon";
 import { Suspense } from "react";
 
 function LoginForm() {
@@ -36,7 +37,7 @@ function LoginForm() {
     <main className="min-h-screen bg-[rgb(var(--color-primary-rgb)/0.04)] py-16 md:py-24">
       <div className="mx-auto max-w-md px-6">
         <div className="text-center">
-          <span className="text-4xl">🎓</span>
+          <span className="inline-flex text-[var(--color-primary)]"><Icon name="graduation-cap" size={40} /></span>
           <h1 className="mt-4 text-2xl font-extrabold text-[var(--color-navy)]">
             {t.title || "Connexion à Blue Academy"}
           </h1>
@@ -85,7 +86,7 @@ function LoginForm() {
           <Link
             href={t.helpCta?.href || "/recrutement"}
             className="mt-3 inline-block text-sm font-semibold text-[var(--color-primary)] hover:text-[var(--color-secondary)] transition-colors">
-            {t.helpCta?.label || "Voir les recrutements"} →
+            {t.helpCta?.label || "Voir les recrutements"} <Icon name="arrow-right" size={14} className="inline-block align-[-0.15em] ml-0.5" />
           </Link>
         </div>
       </div>

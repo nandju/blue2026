@@ -2,16 +2,12 @@
 import { useEffect } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-	faEnvelope,
-	faPhone,
-} from "@fortawesome/free-solid-svg-icons";
+import Icon from "@/components/ui/Icon";
 
 import PageHero, { HeroButton } from "@/components/PageHero";
 import SectionHeader from "@/components/SectionHeader";
 import { useContent, useSiteSettings } from "@/components/SiteContentProvider";
-import { contentIcon } from "@/lib/content/icons";
+import { contentIconName } from "@/lib/content/icons";
 
 export default function PartenairesPage() {
 	const c = useContent("partenaires") || {};
@@ -58,7 +54,7 @@ export default function PartenairesPage() {
 								viewport={{ once: true, margin: "-60px" }}
 								transition={{ delay: i * 0.08, duration: 0.5 }}>
 								<span className="inline-flex w-12 h-12 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] text-white items-center justify-center text-xl">
-									<FontAwesomeIcon icon={contentIcon(p.icon)} />
+									<Icon name={contentIconName(p.icon)} />
 								</span>
 								<h3 className="mt-4 font-bold text-[var(--color-dark)]">{p.title}</h3>
 								<p className="mt-2 text-sm text-gray-600 leading-relaxed">{p.text}</p>
@@ -107,7 +103,7 @@ export default function PartenairesPage() {
 									<a
 										href={`mailto:${contact.email}?subject=Proposition%20de%20partenariat%20BLUE&body=Bonjour%20BLUE%2C`}
 										className="inline-flex items-center gap-2 rounded-full bg-[var(--color-primary)] px-6 py-3 text-sm font-semibold text-white hover:bg-[var(--color-secondary)] transition-colors">
-										<FontAwesomeIcon icon={faEnvelope} />
+										<Icon name="mail" size={18} />
 										{contact.email}
 									</a>
 								)}
@@ -115,7 +111,7 @@ export default function PartenairesPage() {
 									<a
 										href={`tel:${contact.phones[0].replace(/\s/g, "")}`}
 										className="inline-flex items-center gap-2 rounded-full border-2 border-[var(--color-primary)] px-6 py-3 text-sm font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white transition-colors">
-										<FontAwesomeIcon icon={faPhone} />
+										<Icon name="phone" size={18} />
 										{contact.phones[0]}
 									</a>
 								)}

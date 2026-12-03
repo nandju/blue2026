@@ -1,5 +1,6 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
+import Icon from "@/components/ui/Icon";
 import { motion } from "framer-motion";
 import { generateCourseFromPdf } from "@/lib/store";
 import { UPLOAD_LIMITS, formatBytes } from "@/lib/uploadLimits";
@@ -61,14 +62,14 @@ export default function GenerateFromPdf({ onDone, onClose }) {
 				className="bg-white rounded-2xl shadow-2xl w-full max-w-xl p-6" role="dialog" aria-modal="true">
 				<div className="flex items-center justify-between mb-4">
 					<h3 className="text-lg font-bold text-gray-900">Créer une formation depuis un PDF</h3>
-					<button onClick={onClose} disabled={busy} className="text-gray-400 hover:text-gray-600 text-xl" aria-label="Fermer">✕</button>
+					<button onClick={onClose} disabled={busy} className="text-gray-400 hover:text-gray-600 min-w-10 min-h-10 flex items-center justify-center rounded-lg hover:bg-gray-100" aria-label="Fermer"><Icon name="x" size={20} /></button>
 				</div>
 
 				{!busy ? (
 					<div className="space-y-4">
 						<button type="button" onClick={() => inputRef.current?.click()}
 							className="w-full border-2 border-dashed border-[rgba(13,110,187,0.3)] rounded-2xl p-6 text-center hover:bg-[rgba(13,110,187,0.03)] transition-colors">
-							<span className="text-3xl">📄</span>
+							<Icon name="file-text" size={30} className="text-[#0D6EBB]" />
 							{file ? (
 								<p className="mt-2 text-sm font-semibold text-gray-800">{file.name} <span className="text-gray-400 font-normal">({formatBytes(file.size)})</span></p>
 							) : (
@@ -113,7 +114,7 @@ export default function GenerateFromPdf({ onDone, onClose }) {
 						{error && <p className="text-sm text-red-500 bg-red-50 rounded-xl px-4 py-2" role="alert">{error}</p>}
 						<div className="flex gap-3">
 							<motion.button onClick={submit} disabled={!file} whileHover={{ scale: 1.02 }} className={`flex-1 ${btnPrimary}`}>
-								✨ Générer la formation (brouillon)
+								<Icon name="sparkles" size={15} className="inline-block align-[-0.15em] mr-1" /> Générer la formation (brouillon)
 							</motion.button>
 							<button onClick={onClose} className={btnSecondary}>Annuler</button>
 						</div>
@@ -124,7 +125,7 @@ export default function GenerateFromPdf({ onDone, onClose }) {
 							{STEPS.map((s, i) => (
 								<div key={s} className={`flex items-center gap-3 text-sm ${i < step ? "text-[#0a8f78]" : i === step ? "text-[#0D6EBB] font-semibold" : "text-gray-300"}`}>
 									<span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs border-2 ${i < step ? "border-[#0a8f78] bg-[rgba(13,189,159,0.1)]" : i === step ? "border-[#0D6EBB]" : "border-gray-200"}`}>
-										{i < step ? "✓" : i + 1}
+										{i < step ? <Icon name="check" size={14} /> : i + 1}
 									</span>
 									{s}
 									{i === step && <span className="ml-auto w-4 h-4 rounded-full border-2 border-[#0D6EBB] border-t-transparent animate-spin" />}

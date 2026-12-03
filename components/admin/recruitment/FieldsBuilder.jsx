@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Icon from "@/components/ui/Icon";
 import MoveButtons from "@/components/admin/MoveButtons";
 import { FIELD_TYPES, FIELD_TYPE_KEYS, OPTION_TYPES, DISPLAY_ONLY_TYPES, FILE_KINDS, DEFAULT_FIELD, newFieldId } from "@/lib/recruitmentModel";
 import { inputCls, labelCls, btnSecondary, btnGhost } from "@/components/admin/ui";
@@ -150,7 +151,7 @@ export default function FieldsBuilder({ fields = [], onChange, hasSubmissions })
 		<div className="space-y-4">
 			{hasSubmissions && (
 				<p className="text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-4 py-2.5">
-					⚠️ Des candidatures existent déjà : vous serez averti avant de supprimer un champ ou d&rsquo;en changer le type.
+					<Icon name="alert-triangle" size={15} className="inline-block align-[-0.15em] mr-1 text-amber-500" /> Des candidatures existent déjà : vous serez averti avant de supprimer un champ ou d&rsquo;en changer le type.
 				</p>
 			)}
 			{fields.map((f, i) => (

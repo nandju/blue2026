@@ -8,6 +8,9 @@ export default function GallerySection() {
 	const c = useContent("home.gallery");
 	if (!c) return null;
 	const images = c.images || [];
+	// Piste suffisamment longue pour couvrir l'écran, rendue en double pour la boucle -50 %.
+	const half = images.length >= 4 ? images : Array.from({ length: Math.ceil(6 / Math.max(images.length, 1)) }).flatMap(() => images);
+	const duration = Math.max(half.length * 7, 20);
 
 	return (
 		<section className="py-16 md:py-20 bg-[var(--color-navy)] overflow-hidden">
@@ -31,15 +34,14 @@ export default function GallerySection() {
 					</motion.p>
 				)}
 			</div>
-			<div className="flex gap-4 md:gap-6 px-6 md:px-8 overflow-x-auto pb-4 snap-x snap-mandatory [scrollbar-width:thin]">
-				{images.map((img, i) => (
-					<motion.div
-						key={`${img.url}-${i}`}
-						className="relative shrink-0 w-72 md:w-96 aspect-[4/3] rounded-2xl overflow-hidden snap-start group"
-						initial={{ opacity: 0, y: 30 }}
-						whileInView={{ opacity: 1, y: 0 }}
-						viewport={{ once: true }}
-						transition={{ delay: i * 0.08, duration: 0.5 }}>
+			<div className="overflow-hidden">
+				<div
+					className="gallery-marquee flex gap-4 md:gap-6 w-max"
+					style={{ animationDuration: `${duration}s` }}>
+					{[...half, ...half].map((img, i) => (
+						<div
+							key={`${img.url}-${i}`}
+							className="relative shrink-0 w-72 md:w-96 aspect-[4/3] rounded-2xl overflow-hidden group">
 						<Image
 							src={img.url}
 							alt={img.alt || ""}
@@ -53,9 +55,16 @@ export default function GallerySection() {
 							</span>
 						)}
 						<div className="absolute inset-0 bg-gradient-to-t from-[var(--color-navy)]/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-					</motion.div>
-				))}
+						</div>
+					))}
+				</div>
 			</div>
+			<style>{`
+				@keyframes gallery-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+				.gallery-marquee { animation-name: gallery-marquee; animation-timing-function: linear; animation-iteration-count: infinite; }
+				.gallery-marquee:hover { animation-play-state: paused; }
+				@media (prefers-reduced-motion: reduce) { .gallery-marquee { animation: none; } }
+			`}</style>
 		</section>
 	);
 }

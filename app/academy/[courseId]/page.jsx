@@ -15,6 +15,7 @@ import {
 import { useContent } from "@/components/SiteContentProvider";
 import MemberCta from "@/components/academy/MemberCta";
 import StepThread from "@/components/academy/StepThread";
+import Icon from "@/components/ui/Icon";
 
 // Rendu simple du contenu de module : paragraphes (ligne vide), listes
 // (« - » en début de ligne) et **gras**.
@@ -141,7 +142,7 @@ function RegistrationForm({ course, onComplete }) {
         initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring" }}>
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 bg-[rgb(var(--color-primary-rgb)/0.08)] text-[var(--color-primary)] rounded-full px-4 py-1.5 text-sm font-medium mb-4">
-            🎓 Inscription requise
+            <Icon name="graduation-cap" size={15} /> Inscription requise
           </div>
           <h1 className="text-gray-900 text-3xl font-bold mb-2">{course.title}</h1>
           <p className="text-gray-500 text-sm">Complétez votre inscription pour accéder à la formation.</p>
@@ -169,7 +170,7 @@ function RegistrationForm({ course, onComplete }) {
             type="submit" disabled={loading}
             whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
             className="w-full bg-[var(--color-primary)] hover:bg-[var(--color-secondary)] text-white rounded-xl py-3 font-semibold transition-colors duration-300 disabled:opacity-60 mt-2">
-            {loading ? "Inscription en cours..." : "S'inscrire à la formation →"}
+            {loading ? "Inscription en cours..." : <>S&apos;inscrire à la formation <Icon name="arrow-right" size={15} className="inline-block align-[-0.15em]" /></>}
           </motion.button>
         </form>
       </motion.div>
@@ -218,7 +219,7 @@ function CourseContent({ course, reg, learner, serverProgress, onFinish }) {
   if (!sections.length || !section) {
     return (
       <div className="min-h-screen flex items-center justify-center text-center px-4">
-        <div><p className="text-5xl mb-4">📭</p><h2 className="text-2xl font-bold text-gray-900 mb-2">Contenu en préparation</h2>
+        <div><div className="flex justify-center mb-4 text-gray-300"><Icon name="inbox" size={48} /></div><h2 className="text-2xl font-bold text-gray-900 mb-2">Contenu en préparation</h2>
         <p className="text-gray-500 text-sm">Cette formation n&apos;a pas encore de modules.</p></div>
       </div>
     );
@@ -236,7 +237,7 @@ function CourseContent({ course, reg, learner, serverProgress, onFinish }) {
           <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
             readSet.has(i) ? "bg-[var(--color-secondary)] text-white" : i === sectionIdx ? "bg-[var(--color-primary)] text-white" : "bg-gray-200 text-gray-500"
           }`}>
-            {readSet.has(i) ? "✓" : i + 1}
+            {readSet.has(i) ? <Icon name="check" size={11} strokeWidth={2.5} /> : i + 1}
           </span>
           <span className="truncate">{s.title || `Module ${i + 1}`}</span>
         </button>
@@ -264,7 +265,7 @@ function CourseContent({ course, reg, learner, serverProgress, onFinish }) {
                 className="absolute left-0 top-0 bottom-0 w-72 bg-white p-5 overflow-y-auto" onClick={(e) => e.stopPropagation()}>
                 <div className="flex items-center justify-between mb-4">
                   <p className="text-sm font-bold text-gray-800">Sommaire</p>
-                  <button onClick={() => setTocOpen(false)} className="text-gray-400 text-xl">✕</button>
+                  <button onClick={() => setTocOpen(false)} aria-label="Fermer le sommaire" className="text-gray-400 hover:text-gray-600 min-w-10 min-h-10 flex items-center justify-center"><Icon name="x" size={18} /></button>
                 </div>
                 {toc}
               </motion.div>
@@ -276,9 +277,9 @@ function CourseContent({ course, reg, learner, serverProgress, onFinish }) {
         <div className="flex-1 min-w-0">
           {/* En-tête compact : catalogue, sommaire (mobile), progression */}
           <div className="flex items-center gap-3 mb-8">
-            <Link href="/academy" className="text-[var(--color-primary)] text-sm hover:text-[var(--color-secondary)] transition-colors whitespace-nowrap">← Catalogue</Link>
+            <Link href="/academy" className="inline-flex items-center gap-1.5 text-[var(--color-primary)] text-sm hover:text-[var(--color-secondary)] transition-colors whitespace-nowrap"><Icon name="arrow-left" size={14} /> Catalogue</Link>
             <button onClick={() => setTocOpen(true)} className="lg:hidden text-[var(--color-primary)] text-sm font-medium border border-[rgb(var(--color-primary-rgb)/0.2)] rounded-lg px-3 py-1">
-              ☰ Sommaire
+              <Icon name="menu" size={15} /> Sommaire
             </button>
             <div className="flex-1 bg-[rgb(var(--color-primary-rgb)/0.08)] rounded-full h-2">
               <motion.div className="bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-secondary)] h-2 rounded-full" animate={{ width: `${progress}%` }} />
@@ -307,10 +308,10 @@ function CourseContent({ course, reg, learner, serverProgress, onFinish }) {
               {/* Points clés */}
               {(section.keyPoints || []).length > 0 && (
                 <div className="mt-8 p-5 bg-[rgb(var(--color-secondary-rgb)/0.06)] rounded-2xl border border-[rgb(var(--color-secondary-rgb)/0.2)]">
-                  <p className="text-[var(--color-secondary)] font-semibold text-sm mb-3">🔑 À retenir</p>
+                  <p className="flex items-center gap-1.5 text-[var(--color-secondary)] font-semibold text-sm mb-3"><Icon name="key" size={14} /> À retenir</p>
                   <ul className="space-y-1.5 text-sm text-gray-700">
                     {section.keyPoints.map((k, i) => (
-                      <li key={i} className="flex gap-2"><span className="text-[var(--color-secondary)] font-bold">✓</span>{k}</li>
+                      <li key={i} className="flex gap-2"><Icon name="check" size={14} strokeWidth={2.5} className="mt-0.5 shrink-0 text-[var(--color-secondary)]" />{k}</li>
                     ))}
                   </ul>
                 </div>
@@ -322,11 +323,11 @@ function CourseContent({ course, reg, learner, serverProgress, onFinish }) {
           {isLast && course.resources?.length > 0 && (
             <motion.div className="mt-10 p-5 bg-[rgb(var(--color-primary-rgb)/0.04)] rounded-2xl border border-[rgb(var(--color-primary-rgb)/0.1)]"
               initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}>
-              <h3 className="text-[var(--color-primary)] font-semibold mb-3">📎 Ressources téléchargeables</h3>
+              <h3 className="flex items-center gap-1.5 text-[var(--color-primary)] font-semibold mb-3"><Icon name="paperclip" size={16} /> Ressources téléchargeables</h3>
               <div className="space-y-2">
                 {course.resources.map((r, i) => (
                   <a key={i} href={r.url} download className="flex items-center gap-3 text-sm text-[var(--color-primary)] hover:text-[var(--color-secondary)] transition-colors">
-                    <span className="w-8 h-8 bg-[rgb(var(--color-primary-rgb)/0.1)] rounded-lg flex items-center justify-center text-lg">📄</span>
+                    <span className="w-8 h-8 bg-[rgb(var(--color-primary-rgb)/0.1)] rounded-lg flex items-center justify-center text-[var(--color-primary)]"><Icon name="file-text" size={16} /></span>
                     {r.name}
                   </a>
                 ))}
@@ -338,7 +339,7 @@ function CourseContent({ course, reg, learner, serverProgress, onFinish }) {
           {isLast && course.glossary?.length > 0 && (
             <motion.div className="mt-6 p-5 bg-white rounded-2xl border border-[rgb(var(--color-primary-rgb)/0.1)]"
               initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}>
-              <h3 className="text-[var(--color-primary)] font-semibold mb-3">📖 Glossaire</h3>
+              <h3 className="flex items-center gap-1.5 text-[var(--color-primary)] font-semibold mb-3"><Icon name="book" size={16} /> Glossaire</h3>
               <dl className="space-y-2 text-sm">
                 {course.glossary.map((g, i) => (
                   <div key={i}><dt className="font-semibold text-gray-800">{g.term}</dt><dd className="text-gray-600">{g.definition}</dd></div>
@@ -352,12 +353,12 @@ function CourseContent({ course, reg, learner, serverProgress, onFinish }) {
             <motion.button onClick={goPrev} disabled={sectionIdx === 0}
               whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
               className="px-6 py-2.5 rounded-xl border-2 border-[var(--color-primary)] text-[var(--color-primary)] font-semibold text-sm transition-colors hover:bg-[rgb(var(--color-primary-rgb)/0.06)] disabled:opacity-30">
-              ← Précédent
+              <Icon name="arrow-left" size={15} className="inline-block align-[-0.15em] mr-1" /> Précédent
             </motion.button>
             <motion.button onClick={goNext}
               whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
               className="px-6 py-2.5 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-secondary)] text-white font-semibold text-sm transition-colors">
-              {isLast ? "Passer au Quiz →" : "Module suivant →"}
+              {isLast ? <>Passer au Quiz</> : <>Module suivant</>} <Icon name="arrow-right" size={15} className="inline-block align-[-0.15em] ml-1" />
             </motion.button>
           </div>
         </div>
@@ -431,7 +432,7 @@ function Quiz({ course, reg, onComplete }) {
       return (
         <div className="flex items-center justify-center px-4 py-16">
           <div className="max-w-md w-full text-center">
-            <div className="text-6xl mb-4">⚠️</div>
+            <div className="flex justify-center mb-4 text-amber-400"><Icon name="alert-triangle" size={56} /></div>
             <p className="text-gray-600 mb-6">{result.error}</p>
             <button onClick={() => { setSubmitted(false); }}
               className="w-full border-2 border-[var(--color-primary)] text-[var(--color-primary)] rounded-xl py-3 font-semibold hover:bg-[rgb(var(--color-primary-rgb)/0.06)] transition-colors">
@@ -446,7 +447,7 @@ function Quiz({ course, reg, onComplete }) {
         <motion.div className="max-w-2xl mx-auto"
           initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring" }}>
           <div className="text-center mb-8">
-            <div className="text-6xl mb-4">{result.passed ? "🎉" : "📚"}</div>
+            <div className="flex justify-center mb-4 text-[var(--color-primary)]"><Icon name={result.passed ? "party-popper" : "book"} size={56} /></div>
             <h2 className="text-3xl font-bold text-gray-900 mb-2">{result.passed ? "Félicitations !" : "Continuez vos efforts !"}</h2>
             <div className={`inline-block rounded-full px-6 py-2 text-2xl font-bold mb-4 ${result.passed ? "bg-[rgb(var(--color-secondary-rgb)/0.12)] text-[var(--color-secondary)]" : "bg-red-50 text-red-500"}`}>
               {result.score}%
@@ -464,7 +465,7 @@ function Quiz({ course, reg, onComplete }) {
               return (
                 <div key={qi} className={`rounded-2xl border-2 p-4 ${good ? "border-[rgb(var(--color-secondary-rgb)/0.4)] bg-[rgb(var(--color-secondary-rgb)/0.04)]" : "border-red-200 bg-red-50/40"}`}>
                   <p className="font-semibold text-gray-800 text-sm mb-2">
-                    {good ? "✅" : "❌"} {qi + 1}. {q.question}
+                    {good ? <Icon name="check-circle" size={16} className="inline-block align-[-0.15em] text-[var(--color-secondary)]" /> : <Icon name="x-circle" size={16} className="inline-block align-[-0.15em] text-red-500" />} {qi + 1}. {q.question}
                   </p>
                   <ul className="space-y-1 text-sm">
                     {q.options.map((opt, oi) => (
@@ -472,13 +473,13 @@ function Quiz({ course, reg, onComplete }) {
                         oi === corr?.answer ? "text-[var(--color-secondary)] font-semibold" :
                         oi === chosen ? "text-red-500 line-through" : "text-gray-600"
                       }>
-                        {oi === corr?.answer ? "✓ " : oi === chosen ? "✗ " : "· "}
+                        {oi === corr?.answer ? <Icon name="check" size={13} strokeWidth={2.5} className="inline-block align-[-0.1em]" /> : oi === chosen ? <Icon name="x" size={13} strokeWidth={2.5} className="inline-block align-[-0.1em]" /> : "· "}{" "}
                         {String.fromCharCode(65 + oi)}. {opt}
                       </li>
                     ))}
                   </ul>
                   {corr?.explanation && (
-                    <p className="mt-2 text-xs text-gray-500 bg-white/70 rounded-lg px-3 py-2">💡 {corr.explanation}</p>
+                    <p className="mt-2 flex items-start gap-1.5 text-xs text-gray-500 bg-white/70 rounded-lg px-3 py-2"><Icon name="lightbulb" size={13} className="mt-0.5 shrink-0" /> {corr.explanation}</p>
                   )}
                 </div>
               );
@@ -489,7 +490,7 @@ function Quiz({ course, reg, onComplete }) {
             <motion.button onClick={() => onComplete(result)}
               whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}
               className="w-full bg-[var(--color-primary)] hover:bg-[var(--color-secondary)] text-white rounded-xl py-3 font-semibold transition-colors">
-              Obtenir mon certificat →
+              Obtenir mon certificat <Icon name="arrow-right" size={15} className="inline-block align-[-0.15em]" />
             </motion.button>
           ) : (
             <motion.button onClick={retry}
@@ -556,7 +557,7 @@ function Quiz({ course, reg, onComplete }) {
         <div className="flex justify-between items-center mt-6 gap-3">
           <button onClick={() => setQIdx((i) => Math.max(0, i - 1))} disabled={qIdx === 0}
             className="px-5 py-2.5 rounded-xl border-2 border-[var(--color-primary)] text-[var(--color-primary)] font-semibold text-sm disabled:opacity-30">
-            ← Précédente
+            <Icon name="arrow-left" size={15} className="inline-block align-[-0.15em] mr-1" /> Précédente
           </button>
           {isLastQ ? (
             <motion.button onClick={() => handleSubmitRef.current(false)} disabled={answered < total}
@@ -568,7 +569,7 @@ function Quiz({ course, reg, onComplete }) {
             <motion.button onClick={() => setQIdx((i) => Math.min(total - 1, i + 1))}
               whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
               className="px-5 py-2.5 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-secondary)] text-white font-semibold text-sm transition-colors">
-              Suivante →
+              Suivante <Icon name="arrow-right" size={15} className="inline-block align-[-0.15em] ml-1" />
             </motion.button>
           )}
         </div>
@@ -615,7 +616,7 @@ function CertificateStage({ course, reg, quizResult, learner }) {
       <motion.div className="max-w-lg w-full"
         initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring" }}>
         <div className="text-center mb-8">
-          <div className="text-6xl mb-4">🏆</div>
+          <div className="flex justify-center mb-4 text-[var(--color-secondary)]"><Icon name="trophy" size={56} /></div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Bravo {reg.firstName} !</h1>
           <p className="text-gray-500">Vous avez complété la formation avec un score de <strong className="text-[var(--color-secondary)]">{quizResult.score}%</strong></p>
         </div>
@@ -624,7 +625,7 @@ function CertificateStage({ course, reg, quizResult, learner }) {
           {/* Free certificate */}
           <div className="bg-white rounded-2xl border border-[rgb(var(--color-primary-rgb)/0.15)] p-5">
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-xl bg-[rgb(var(--color-secondary-rgb)/0.1)] flex items-center justify-center text-2xl shrink-0">📄</div>
+              <div className="w-12 h-12 rounded-xl bg-[rgb(var(--color-secondary-rgb)/0.1)] flex items-center justify-center text-[var(--color-secondary)] shrink-0"><Icon name="file-text" size={22} /></div>
               <div className="flex-1">
                 <h3 className="font-bold text-gray-900 mb-1">Certificat de participation gratuit</h3>
                 <p className="text-gray-500 text-sm mb-3">Téléchargez immédiatement votre attestation de réussite.</p>
@@ -641,13 +642,13 @@ function CertificateStage({ course, reg, quizResult, learner }) {
           {/* Official certificate */}
           <div className="bg-white rounded-2xl border border-[rgb(var(--color-primary-rgb)/0.15)] p-5">
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-xl bg-[rgb(var(--color-primary-rgb)/0.1)] flex items-center justify-center text-2xl shrink-0">🎖️</div>
+              <div className="w-12 h-12 rounded-xl bg-[rgb(var(--color-primary-rgb)/0.1)] flex items-center justify-center text-[var(--color-primary)] shrink-0"><Icon name="medal" size={22} /></div>
               <div className="flex-1">
                 <h3 className="font-bold text-gray-900 mb-1">Certificat officiel signé</h3>
                 <p className="text-gray-500 text-sm mb-3">Demandez un certificat officiel signé par le Président de BLUE. Validation administrative requise.</p>
                 {officialRequested ? (
                   <div className="bg-[rgb(var(--color-secondary-rgb)/0.1)] text-[var(--color-secondary)] rounded-xl px-4 py-2 text-sm font-medium">
-                    ✓ Demande envoyée — vous serez contacté par email ou WhatsApp.
+                    <Icon name="check" size={15} strokeWidth={2.5} className="inline-block align-[-0.15em] mr-1" /> Demande envoyée — vous serez contacté par email ou WhatsApp.
                   </div>
                 ) : officialForm ? (
                   <div className="space-y-3">
@@ -682,7 +683,7 @@ function CertificateStage({ course, reg, quizResult, learner }) {
 
         <div className="text-center mt-6">
           <Link href="/academy" className="text-[var(--color-primary)] text-sm hover:text-[var(--color-secondary)] transition-colors">
-            ← Retour au catalogue des formations
+            <Icon name="arrow-left" size={14} className="inline-block align-[-0.15em] mr-1" /> Retour au catalogue des formations
           </Link>
         </div>
       </motion.div>
@@ -702,7 +703,7 @@ function Paywall({ course, paywall }) {
     <div className="min-h-screen flex items-center justify-center px-4 py-24 bg-[rgb(var(--color-primary-rgb)/0.04)]">
       <motion.div className="w-full max-w-lg" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring" }}>
         <div className="text-center mb-8">
-          <span className="text-5xl">🔒</span>
+          <span className="inline-flex text-[var(--color-primary)]"><Icon name="lock" size={44} /></span>
           <h1 className="mt-4 text-2xl font-extrabold text-[var(--color-navy)]">
             {t.title || "Cette formation est payante pour les non-membres"}
           </h1>
@@ -724,7 +725,7 @@ function Paywall({ course, paywall }) {
             <span className="text-sm font-semibold text-[var(--color-navy)]">
               {t.loginOption || "Je suis membre BLUE — me connecter"}
             </span>
-            <span className="text-[var(--color-primary)] font-bold">→</span>
+            <span className="text-[var(--color-primary)]"><Icon name="arrow-right" size={18} /></span>
           </Link>
 
           {/* 2. Devenir membre actif */}
@@ -734,7 +735,7 @@ function Paywall({ course, paywall }) {
             <span className="text-sm font-semibold text-[var(--color-navy)]">
               {t.memberOption || "Devenir membre actif — toutes les formations gratuites"}
             </span>
-            <span className="text-[var(--color-secondary)] font-bold">→</span>
+            <span className="text-[var(--color-secondary)]"><Icon name="arrow-right" size={18} /></span>
           </Link>
 
           {/* 3. Payer */}
@@ -742,7 +743,7 @@ function Paywall({ course, paywall }) {
             href={`/academy/${course.id}/payer`}
             className="flex items-center justify-between gap-4 rounded-2xl bg-[var(--color-primary)] px-5 py-4 hover:bg-[var(--color-secondary)] transition-colors">
             <span className="text-sm font-semibold text-white">{payText}</span>
-            <span className="text-white font-bold">→</span>
+            <span className="text-white"><Icon name="arrow-right" size={18} /></span>
           </Link>
         </div>
 
@@ -820,8 +821,8 @@ export default function CourseDetailPage() {
   );
   if (stage === "notfound") return (
     <div className="min-h-screen flex items-center justify-center text-center px-4">
-      <div><p className="text-5xl mb-4">🔍</p><h2 className="text-2xl font-bold text-gray-900 mb-2">Formation introuvable</h2>
-      <Link href="/academy" className="text-[var(--color-primary)] hover:underline">← Retour au catalogue</Link></div>
+      <div><div className="flex justify-center mb-4 text-gray-300"><Icon name="search" size={48} /></div><h2 className="text-2xl font-bold text-gray-900 mb-2">Formation introuvable</h2>
+      <Link href="/academy" className="inline-flex items-center gap-1 text-[var(--color-primary)] hover:underline"><Icon name="arrow-left" size={14} /> Retour au catalogue</Link></div>
     </div>
   );
   if (stage === "paywall") return <Paywall course={course} paywall={paywall} />;

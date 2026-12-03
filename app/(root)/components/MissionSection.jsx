@@ -2,10 +2,9 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-
+import Icon from "@/components/ui/Icon";
 import { useContent } from "@/components/SiteContentProvider";
-import { contentIcon } from "@/lib/content/icons";
+import { contentIconName } from "@/lib/content/icons";
 
 export default function MissionSection() {
 	const c = useContent("home.mission");
@@ -69,7 +68,7 @@ export default function MissionSection() {
 								viewport={{ once: true }}
 								transition={{ delay: 0.15 * i, duration: 0.5 }}>
 								<span className="w-12 h-12 shrink-0 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] text-white flex items-center justify-center shadow-md">
-									<FontAwesomeIcon icon={contentIcon(f.icon)} />
+									<Icon name={contentIconName(f.icon)} />
 								</span>
 								<div>
 									<h3 className="font-bold text-[var(--color-dark)]">{f.title}</h3>

@@ -55,7 +55,7 @@ export default function TestChatPanel({ form }) {
       }
       setHistory((h) => [...h, { role: "assistant", content: aiText }]);
     } catch (e) {
-      setMessages((p) => p.map((m) => (m.id === msgId ? { ...m, content: `⚠️ ${e.message}` } : m)));
+      setMessages((p) => p.map((m) => (m.id === msgId ? { ...m, content: `${e.message}` } : m)));
     } finally {
       setMessages((p) => p.map((m) => (m.id === msgId ? { ...m, streaming: false } : m)));
       setStreaming(false);

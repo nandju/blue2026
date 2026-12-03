@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import Icon from "@/components/ui/Icon";
 import { STATUSES, fmtDateTime, fmtDate } from "@/lib/recruitmentModel";
 import { btnSecondary, btnGhost, cardCls } from "@/components/admin/ui";
 
@@ -50,14 +51,14 @@ function Timeline({ items }) {
 								<div
 									className="absolute top-1 h-2.5 rounded-full bg-[#0D6EBB]/20"
 									style={{ left: pct(vF), width: `calc(${pct(vU)} - ${pct(vF)})` }}
-									title={`Visible : ${fmtDateTime(r.visibleFrom)} → ${fmtDateTime(r.visibleUntil)}`}
+									title={`Visible : ${fmtDateTime(r.visibleFrom)} – ${fmtDateTime(r.visibleUntil)}`}
 								/>
 								{/* Période de candidature */}
 								{aF != null && (
 									<div
 										className="absolute top-4 h-2.5 rounded-full bg-[#0DBD9F]/50"
 										style={{ left: pct(aF), width: `calc(${pct(aU ?? max)} - ${pct(aF)})` }}
-										title={`Candidatures : ${fmtDateTime(r.applyFrom)} → ${fmtDateTime(r.applyUntil)}`}
+										title={`Candidatures : ${fmtDateTime(r.applyFrom)} – ${fmtDateTime(r.applyUntil)}`}
 									/>
 								)}
 								{/* Maintenant */}
@@ -99,7 +100,7 @@ export default function RecruitmentList({ items, onEdit, onSubmissions, onDelete
 
 			{items.length === 0 ? (
 				<div className={cardCls + " p-12 text-center"}>
-					<p className="text-4xl mb-4">📣</p>
+					<div className="flex justify-center mb-4 text-gray-300"><Icon name="megaphone" size={36} /></div>
 					<p className="text-gray-500 text-sm">Aucun recrutement pour l&rsquo;instant. Créez le premier avec « + Nouveau recrutement ».</p>
 				</div>
 			) : (
@@ -111,7 +112,7 @@ export default function RecruitmentList({ items, onEdit, onSubmissions, onDelete
 									<div className="flex items-center gap-2 flex-wrap">
 										<StatusBadge status={r.status} />
 										<span className="text-[11px] font-semibold uppercase tracking-wider text-[#0DBD9F]">{r.typeOther || r.type}</span>
-										{r.featured && <span className="text-[11px] font-semibold text-amber-500">★ À la une</span>}
+										{r.featured && <span className="text-[11px] font-semibold text-amber-500"><Icon name="star" size={10} className="inline-block align-[-0.1em] mr-0.5" />À la une</span>}
 									</div>
 									<h3 className="mt-2 font-bold text-[#073A63] truncate" title={r.title}>{r.title}</h3>
 									<p className="text-xs text-gray-400">/recrutement/{r.slug}</p>
@@ -128,10 +129,10 @@ export default function RecruitmentList({ items, onEdit, onSubmissions, onDelete
 							{/* Périodes */}
 							<div className="grid grid-cols-2 gap-2 text-[11px] text-gray-500">
 								<span className="bg-gray-50 rounded-lg px-2.5 py-1.5">
-									Apparition : {fmtDateTime(r.visibleFrom)} → {fmtDateTime(r.visibleUntil)}
+									Apparition : {fmtDateTime(r.visibleFrom)} – {fmtDateTime(r.visibleUntil)}
 								</span>
 								<span className="bg-gray-50 rounded-lg px-2.5 py-1.5">
-									Candidatures : {fmtDateTime(r.applyFrom)} → {fmtDateTime(r.applyUntil)}
+									Candidatures : {fmtDateTime(r.applyFrom)} – {fmtDateTime(r.applyUntil)}
 								</span>
 							</div>
 

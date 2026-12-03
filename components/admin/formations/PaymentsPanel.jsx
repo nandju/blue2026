@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
+import Icon from "@/components/ui/Icon";
 import { motion, AnimatePresence } from "framer-motion";
 import { getPayments, decidePayment, paymentsExportUrl, paymentScreenshotUrl } from "@/lib/store";
 import LastModified from "@/components/admin/LastModified";
@@ -64,7 +65,7 @@ export default function PaymentsPanel() {
           )}
         </h2>
         <a href={paymentsExportUrl({ status: status || undefined })} className="text-sm font-semibold text-[#0D6EBB] hover:text-[#0DBD9F] transition-colors">
-          Export CSV ↓
+          Export CSV <Icon name="download" size={14} className="inline-block align-[-0.15em]" />
         </a>
       </div>
 
@@ -81,7 +82,7 @@ export default function PaymentsPanel() {
       {error && <p className="text-sm text-red-500 bg-red-50 rounded-xl px-4 py-3 mb-4">{error}</p>}
       {!data && !error && <div className="space-y-3">{[0, 1].map((i) => <div key={i} className="h-20 bg-white rounded-xl animate-pulse" />)}</div>}
       {data?.items?.length === 0 && (
-        <div className="text-center py-16 text-gray-400"><p className="text-3xl mb-2">💳</p><p>Aucun paiement</p></div>
+        <div className="text-center py-16 text-gray-400"><div className="flex justify-center mb-2"><Icon name="credit-card" size={30} /></div><p>Aucun paiement</p></div>
       )}
 
       <div className="space-y-3">
@@ -115,7 +116,7 @@ export default function PaymentsPanel() {
               className="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-bold text-gray-900">Paiement {fmtPrice(detail.amountFcfa)} — {detail.courseTitle}</h3>
-                <button onClick={() => { setDetail(null); setRejectReason(""); }} className="text-gray-400 hover:text-gray-600 text-xl">✕</button>
+                <button onClick={() => { setDetail(null); setRejectReason(""); }} className="text-gray-400 hover:text-gray-600 min-w-10 min-h-10 flex items-center justify-center rounded-lg hover:bg-gray-100" aria-label="Fermer"><Icon name="x" size={20} /></button>
               </div>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
                 {[["Payeur", `${detail.firstName} ${detail.lastName}`], ["Téléphone", detail.phone],
@@ -149,7 +150,7 @@ export default function PaymentsPanel() {
                   <div className="flex gap-3">
                     <button onClick={() => decide("validate")} disabled={busy}
                       className={`flex-1 ${btnPrimary}`}>
-                      ✓ Valider — ouvrir l&apos;accès
+                      <Icon name="check" size={15} className="inline-block align-[-0.15em] mr-1" /> Valider — ouvrir l&apos;accès
                     </button>
                     <button onClick={() => decide("reject")} disabled={busy || !rejectReason.trim()}
                       className="px-5 py-2.5 rounded-xl border border-red-200 text-red-500 text-sm font-semibold hover:bg-red-50 transition-colors disabled:opacity-40">
@@ -171,7 +172,7 @@ export default function PaymentsPanel() {
             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
               className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
               <div className="text-center">
-                <span className="text-4xl">✅</span>
+                <Icon name="check-circle" size={36} className="text-emerald-500" />
                 <h3 className="mt-3 text-lg font-bold text-gray-900">Accès ouvert pour {grant.member.firstName}</h3>
                 <p className="mt-1 text-sm text-gray-500">
                   Compte <strong>{grant.member.identifier}</strong> — l&apos;accès à « {grant.payment.courseTitle} » est activé.
@@ -185,7 +186,7 @@ export default function PaymentsPanel() {
                 <p className={labelCls}>Message WhatsApp à envoyer à l&apos;apprenant</p>
                 <p className="text-sm text-gray-700 whitespace-pre-wrap">{grant.accessMessage}</p>
                 <button onClick={() => copy(grant.accessMessage)} className={`mt-3 w-full ${btnPrimary}`}>
-                  📋 Copier le message WhatsApp
+                  <Icon name="copy" size={14} className="inline-block align-[-0.15em] mr-1" /> Copier le message WhatsApp
                 </button>
               </div>
               <button onClick={() => setGrant(null)} className="mt-4 w-full text-sm text-gray-400 hover:text-gray-600">Fermer</button>

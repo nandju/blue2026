@@ -1,8 +1,10 @@
 "use client";
 import { useState, useEffect } from "react";
+import Icon from "@/components/ui/Icon";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { adminLogin, isAdminAuthenticated, getLoginDepartments } from "@/lib/store";
+import { SiteLogo } from "@/components/BrandLogo";
 
 const IDENTITY_KEY = "blue_admin_identity";
 const OTHER = "Autre";
@@ -75,8 +77,8 @@ export default function AdminLoginPage() {
         initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }}
         transition={{ type: "spring", stiffness: 280, damping: 25 }}>
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-white rounded-2xl shadow-lg mb-4">
-            <span className="text-[#0D6EBB] text-2xl font-bold">B</span>
+          <div className="mb-4">
+            <SiteLogo size={64} variant="login" className="shadow-lg" />
           </div>
           <h1 className="text-white text-3xl font-bold">BLUE Admin</h1>
           <p className="text-white/60 text-sm mt-1">Tableau de bord administrateur</p>
@@ -127,7 +129,7 @@ export default function AdminLoginPage() {
                 )}
                 <motion.button type="submit" whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
                   className="w-full bg-[#0D6EBB] hover:bg-[#0DBD9F] text-white rounded-xl py-3 font-semibold transition-colors duration-300 mt-2">
-                  Continuer →
+                  Continuer <Icon name="arrow-right" size={15} className="inline-block align-[-0.15em]" />
                 </motion.button>
               </motion.form>
             ) : (
@@ -168,7 +170,7 @@ export default function AdminLoginPage() {
                 <div className="flex gap-3 pt-2">
                   <button type="button" onClick={() => setStep(1)}
                     className="px-5 py-3 rounded-xl border border-[rgba(13,110,187,0.2)] text-[#0D6EBB] text-sm font-semibold hover:bg-[rgba(13,110,187,0.06)] transition-colors">
-                    ← Retour
+                    <Icon name="arrow-left" size={15} className="inline-block align-[-0.15em] mr-1" /> Retour
                   </button>
                   <motion.button type="submit" disabled={loading}
                     whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}

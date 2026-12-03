@@ -1,5 +1,6 @@
 "use client";
 import { motion } from "framer-motion";
+import Icon from "@/components/ui/Icon";
 
 const STEPS = [
 	{ id: "access", label: "Accès" },
@@ -28,7 +29,7 @@ export default function StepThread({ stage }) {
 								className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${
 									i <= current ? "text-white" : "text-gray-400"
 								}`}>
-								{i < current ? "✓" : i + 1}
+								{i < current ? <Icon name="check" size={13} strokeWidth={2.75} /> : i + 1}
 							</motion.div>
 							<span className={`mt-1 text-[11px] font-medium whitespace-nowrap ${i === current ? "text-[var(--color-primary)]" : i < current ? "text-gray-500" : "text-gray-300"}`}>
 								{s.label}

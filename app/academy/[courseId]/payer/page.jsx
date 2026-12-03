@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { getCourseAccess, getPaymentConfig, submitPayment } from "@/lib/store";
 import { useContent } from "@/components/SiteContentProvider";
 import MemberCta from "@/components/academy/MemberCta";
+import Icon from "@/components/ui/Icon";
 
 const OPERATOR_LABELS = {
   orange: "Orange Money",
@@ -73,7 +74,7 @@ export default function PayCoursePage() {
     return (
       <main className="min-h-screen py-20 text-center">
         <p className="text-gray-500">Formation introuvable.</p>
-        <Link href="/academy" className="mt-4 inline-block text-sm font-semibold text-[var(--color-primary)]">← Retour au catalogue</Link>
+        <Link href="/academy" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[var(--color-primary)]"><Icon name="arrow-left" size={14} /> Retour au catalogue</Link>
       </main>
     );
   }
@@ -84,7 +85,7 @@ export default function PayCoursePage() {
       <main className="min-h-screen bg-[rgb(var(--color-primary-rgb)/0.04)] py-16">
         <div className="mx-auto max-w-xl px-6">
           <div className="rounded-2xl bg-white border border-emerald-200 shadow-lg p-8 text-center">
-            <span className="text-5xl">✅</span>
+            <span className="inline-flex text-emerald-500"><Icon name="check-circle" size={48} /></span>
             <h1 className="mt-4 text-2xl font-extrabold text-[var(--color-navy)]">{t.confirmTitle || "Paiement en cours de vérification"}</h1>
             <p className="mt-3 text-sm text-gray-600 leading-relaxed">{t.confirmText}</p>
             {done.verificationDelay ? (
@@ -108,7 +109,7 @@ export default function PayCoursePage() {
     <main className="min-h-screen bg-[rgb(var(--color-primary-rgb)/0.04)] py-12 md:py-16">
       <div className="mx-auto max-w-2xl px-6">
         <Link href={`/academy/${courseId}`} className="text-sm font-semibold text-[var(--color-primary)]">
-          ← {course.title}
+          <Icon name="arrow-left" size={14} className="inline-block align-[-0.15em] mr-1" /> {course.title}
         </Link>
         <h1 className="mt-3 text-2xl font-extrabold text-[var(--color-navy)]">{t.title || "Payer cette formation"}</h1>
         <p className="mt-1 text-sm text-gray-500">

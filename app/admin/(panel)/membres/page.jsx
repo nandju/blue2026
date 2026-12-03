@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
+import Icon from "@/components/ui/Icon";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   getMembers, deleteMember, membersBulk, membersExportUrl, memberDraftFromSubmission,
@@ -97,10 +98,10 @@ export default function AdminMembersPage() {
         <div className="flex flex-wrap gap-2">
           <button onClick={() => setModal({ type: "import" })}
             className="px-4 py-2 rounded-xl border border-[rgba(13,110,187,0.25)] text-[#0D6EBB] text-sm font-semibold hover:bg-[rgba(13,110,187,0.06)] transition-colors">
-            ⬆ Import CSV
+            <Icon name="upload" size={15} className="inline-block align-[-0.15em] mr-1" /> Import CSV
           </button>
           <a href={exportUrl} className="px-4 py-2 rounded-xl border border-[rgba(13,110,187,0.25)] text-[#0D6EBB] text-sm font-semibold hover:bg-[rgba(13,110,187,0.06)] transition-colors">
-            Export CSV ↓
+            Export CSV <Icon name="download" size={15} className="inline-block align-[-0.15em]" />
           </a>
           <motion.button onClick={() => setModal({ type: "form", member: null })} whileHover={{ scale: 1.02 }} className={btnPrimary}>
             + Nouveau membre
@@ -141,7 +142,7 @@ export default function AdminMembersPage() {
         <select value={filters.sort} onChange={(e) => set("sort", e.target.value)} className={`${inputCls} w-auto`}>
           <option value="recent">Plus récents</option>
           <option value="oldest">Plus anciens</option>
-          <option value="name">Nom A→Z</option>
+          <option value="name">Nom A-Z</option>
         </select>
       </div>
 
@@ -152,7 +153,7 @@ export default function AdminMembersPage() {
           {Object.values(MEMBER_STATUSES).map((s) => (
             <button key={s.key} onClick={() => bulkStatus(s.key)}
               className="px-3 py-1.5 rounded-lg bg-white border border-[rgba(13,110,187,0.2)] text-xs font-semibold text-[#0D6EBB] hover:bg-[rgba(13,110,187,0.08)]">
-              → {s.label}
+              <Icon name="arrow-right" size={13} className="inline-block align-[-0.15em]" /> {s.label}
             </button>
           ))}
           <button onClick={() => setSelected(new Set())} className="text-xs text-gray-400 hover:text-gray-600 ml-auto">Désélectionner</button>
@@ -162,7 +163,7 @@ export default function AdminMembersPage() {
       {/* Liste */}
       {!data && !error && <div className="space-y-3">{[0, 1, 2].map((i) => <div key={i} className="h-16 bg-white rounded-xl animate-pulse" />)}</div>}
       {data && items.length === 0 && (
-        <div className="text-center py-16 text-gray-400"><p className="text-3xl mb-2">👥</p><p>Aucun membre</p></div>
+        <div className="text-center py-16 text-gray-400"><div className="flex justify-center mb-2"><Icon name="users" size={30} /></div><p>Aucun membre</p></div>
       )}
 
       <div className="space-y-2">
@@ -181,7 +182,7 @@ export default function AdminMembersPage() {
                 </span>
                 {m.suggestActive && (
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    ★ Éligible Actif
+                    <Icon name="star" size={10} className="inline-block align-[-0.1em] mr-0.5" /> Éligible Actif
                   </span>
                 )}
                 {m.kind === "external" && (
@@ -193,7 +194,7 @@ export default function AdminMembersPage() {
               </div>
               <p className="text-gray-500 text-xs mt-1">
                 {m.phone}{m.email ? ` · ${m.email}` : ""}{m.commune ? ` · ${m.commune}` : ""} · {m.activitiesCount ?? 0} activité(s)
-                {m.tshirt ? " · T-shirt ✓" : ""} · {MEMBER_ORIGINS[m.origin] || m.origin}
+                {m.tshirt ? " · T-shirt" : ""} · {MEMBER_ORIGINS[m.origin] || m.origin}
               </p>
               {m.updatedAt && <LastModified at={m.updatedAt} by={m.updatedBy} className="mt-0.5" />}
             </div>
@@ -215,10 +216,10 @@ export default function AdminMembersPage() {
       {totalPages > 1 && (
         <div className="mt-4 flex items-center justify-center gap-3">
           <button disabled={page <= 1} onClick={() => setPage(page - 1)}
-            className="px-4 py-2 rounded-lg border border-gray-200 text-sm text-gray-600 disabled:opacity-40 hover:bg-gray-50">← Précédent</button>
+            className="px-4 py-2 rounded-lg border border-gray-200 text-sm text-gray-600 disabled:opacity-40 hover:bg-gray-50" className="inline-flex items-center gap-1"><Icon name="arrow-left" size={14} /> Précédent</button>
           <span className="text-sm text-gray-500">Page {page} / {totalPages}</span>
           <button disabled={page >= totalPages} onClick={() => setPage(page + 1)}
-            className="px-4 py-2 rounded-lg border border-gray-200 text-sm text-gray-600 disabled:opacity-40 hover:bg-gray-50">Suivant →</button>
+            className="px-4 py-2 rounded-lg border border-gray-200 text-sm text-gray-600 disabled:opacity-40 hover:bg-gray-50" className="inline-flex items-center gap-1">Suivant <Icon name="arrow-right" size={14} /></button>
         </div>
       )}
 

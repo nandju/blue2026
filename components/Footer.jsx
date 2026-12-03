@@ -9,11 +9,8 @@ import {
 	faTiktok,
 	faYoutube,
 } from "@fortawesome/free-brands-svg-icons";
-import {
-	faPhone,
-	faEnvelope,
-	faLocationDot,
-} from "@fortawesome/free-solid-svg-icons";
+import Icon from "@/components/ui/Icon";
+import { SiteLogo } from "@/components/BrandLogo";
 
 import { useContent, useSiteSettings } from "@/components/SiteContentProvider";
 
@@ -42,12 +39,7 @@ export default function Footer() {
 					{/* Brand */}
 					<div>
 						<Link href="/" className="flex items-center gap-3">
-							<span className="relative w-11 h-11 rounded-full overflow-hidden bg-white flex items-center justify-center">
-								{identity?.logo && (
-									// eslint-disable-next-line @next/next/no-img-element
-									<img src={identity.logo} alt={`Logo ${name}`} className="w-full h-full object-contain p-1" />
-								)}
-							</span>
+							<SiteLogo size={44} variant="footer" />
 							<span className="text-2xl font-extrabold tracking-[0.18em]">{name}</span>
 						</Link>
 						{footer.description && (
@@ -112,13 +104,13 @@ export default function Footer() {
 						<ul className="space-y-4 text-sm text-white/70">
 							{contact?.address && (
 								<li className="flex items-start gap-3">
-									<FontAwesomeIcon icon={faLocationDot} className="mt-0.5 text-[var(--color-secondary)]" />
+									<Icon name="map-pin" size={16} className="mt-0.5 text-[var(--color-secondary)] shrink-0" />
 									<span>{contact.address}</span>
 								</li>
 							)}
 							{phones.length > 0 && (
 								<li className="flex items-start gap-3">
-									<FontAwesomeIcon icon={faPhone} className="mt-0.5 text-[var(--color-secondary)]" />
+									<Icon name="phone" size={16} className="mt-0.5 text-[var(--color-secondary)] shrink-0" />
 									<span>
 										{phones.map((p) => (
 											<a key={p} href={`tel:${p.replace(/\s/g, "")}`} className="hover:text-white transition-colors block">{p}</a>
@@ -128,7 +120,7 @@ export default function Footer() {
 							)}
 							{contact?.email && (
 								<li className="flex items-start gap-3">
-									<FontAwesomeIcon icon={faEnvelope} className="mt-0.5 text-[var(--color-secondary)]" />
+									<Icon name="mail" size={16} className="mt-0.5 text-[var(--color-secondary)] shrink-0" />
 									<a href={`mailto:${contact.email}`} className="hover:text-white transition-colors break-all">
 										{contact.email}
 									</a>

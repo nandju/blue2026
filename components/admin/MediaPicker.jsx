@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Icon from "@/components/ui/Icon";
 import { getMediaList } from "@/lib/store";
 import { uploadMedia } from "@/lib/client/mediaUpload";
 import { UPLOAD_LIMITS, formatBytes, parseVideoUrl } from "@/lib/uploadLimits";
@@ -110,21 +111,21 @@ export default function MediaPicker({
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={btnSecondary} disabled={progress !== null} onClick={() => inputRef.current?.click()}>
-              ⬆ Téléverser
+              <Icon name="upload" size={14} className="inline-block align-[-0.15em] mr-1" /> Téléverser
             </button>
             <button type="button" className={btnSecondary} disabled={progress !== null} onClick={() => setLibraryOpen(true)}>
-              🗂 Médiathèque
+              <Icon name="folders" size={14} className="inline-block align-[-0.15em] mr-1" /> Médiathèque
             </button>
             {type === "video" && (
               <button type="button" className={btnSecondary} disabled={progress !== null} onClick={() => setExternalOpen((o) => !o)}>
-                🔗 Lien externe
+                <Icon name="link" size={14} className="inline-block align-[-0.15em] mr-1" /> Lien externe
               </button>
             )}
             {!isRemoved && effective && (
               <button type="button" className={btnGhost} onClick={() => onChange("")}>Retirer</button>
             )}
             {!isDefault && (
-              <button type="button" className={btnGhost} onClick={() => onChange(null)}>↺ Rétablir par défaut</button>
+              <button type="button" className={btnGhost} onClick={() => onChange(null)}><Icon name="rotate-ccw" size={14} className="inline-block align-[-0.15em] mr-1" /> Rétablir par défaut</button>
             )}
           </div>
           {externalOpen && (

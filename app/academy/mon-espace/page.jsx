@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getLearnerMe, learnerLogout } from "@/lib/store";
+import Icon from "@/components/ui/Icon";
 import { useContent } from "@/components/SiteContentProvider";
 import MemberCta from "@/components/academy/MemberCta";
 import { missingMessage } from "@/lib/memberModel";
@@ -101,7 +102,7 @@ export default function MySpacePage() {
                       <span className="rounded-full bg-amber-50 text-amber-700 px-2.5 py-0.5 font-semibold">Payante — {fmtPrice(course.price_fcfa)}</span>
                     )}
                     {bestResult ? (
-                      <span className="text-gray-500">Meilleur score : {bestResult.score}% {bestResult.passed ? "· réussi ✓" : ""}</span>
+                      <span className="text-gray-500">Meilleur score : {bestResult.score}% {bestResult.passed ? <span className="inline-flex items-center gap-0.5 text-[var(--color-secondary)]">· réussi <Icon name="check" size={11} strokeWidth={2.5} /></span> : ""}</span>
                     ) : null}
                   </div>
                   {paywall?.missingMessage ? <p className="mt-1.5 text-xs text-amber-700">{paywall.missingMessage}</p> : null}

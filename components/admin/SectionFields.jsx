@@ -1,8 +1,9 @@
 "use client";
 import MediaPicker from "./MediaPicker";
+import Icon from "@/components/ui/Icon";
 import GalleryEditor from "./GalleryEditor";
 import MoveButtons, { moveItem } from "./MoveButtons";
-import { ICON_OPTIONS } from "@/lib/content/icons";
+import IconPicker from "./IconPicker";
 import { inputCls, labelCls, btnGhost, btnSecondary } from "./ui";
 
 const getPath = (obj, path) => String(path).split(".").reduce((o, k) => (o == null ? o : o[k]), obj);
@@ -65,7 +66,7 @@ function Field({ field, overrides, defaults, onChange, pathPrefix }) {
 			<label className={labelCls + " mb-0"}>{field.label}</label>
 			{!isDefault && (
 				<button type="button" className={btnGhost} onClick={reset}>
-					↺ Rétablir par défaut
+					<Icon name="rotate-ccw" size={14} className="inline-block align-[-0.15em] mr-1" /> Rétablir par défaut
 				</button>
 			)}
 		</div>
@@ -112,11 +113,7 @@ function Field({ field, overrides, defaults, onChange, pathPrefix }) {
 			return (
 				<div>
 					{head}
-					<select value={effective || "bullseye"} onChange={(e) => set(e.target.value)} className={inputCls}>
-						{ICON_OPTIONS.map((o) => (
-							<option key={o.value} value={o.value}>{o.label}</option>
-						))}
-					</select>
+					<IconPicker value={effective || "target"} onChange={set} />
 				</div>
 			);
 		case "image":
@@ -176,7 +173,7 @@ function Field({ field, overrides, defaults, onChange, pathPrefix }) {
 									<input value={it} onChange={(e) => commit(items.map((x, j) => (j === i ? e.target.value : x)))} className={inputCls} aria-label={`${field.label} ${i + 1}`} />
 								)}
 								<button type="button" onClick={() => commit(items.filter((_, j) => j !== i))}
-									className="text-red-400 hover:text-red-600 text-sm px-2 py-2 rounded-lg hover:bg-red-50" aria-label={`Retirer l'élément ${i + 1}`}>✕</button>
+									className="text-red-400 hover:text-red-600 text-sm px-2 py-2 rounded-lg hover:bg-red-50" aria-label={`Retirer l'élément ${i + 1}`}><Icon name="x" size={14} /></button>
 							</li>
 						))}
 					</ul>
@@ -207,7 +204,7 @@ function Field({ field, overrides, defaults, onChange, pathPrefix }) {
 										</span>
 									</div>
 									<button type="button" onClick={() => commit(items.filter((_, j) => j !== i))}
-										className="text-red-400 hover:text-red-600 text-sm px-2 py-1 rounded-lg hover:bg-red-50" aria-label={`Supprimer l'élément ${i + 1}`}>✕</button>
+										className="text-red-400 hover:text-red-600 text-sm px-2 py-1 rounded-lg hover:bg-red-50" aria-label={`Supprimer l'élément ${i + 1}`}><Icon name="x" size={14} /></button>
 								</div>
 								<div className="grid grid-cols-1 gap-3">
 									{(field.itemFields || []).map((sub) => (
@@ -261,11 +258,7 @@ function SubField({ field, item, index, onChange }) {
 			return (
 				<div>
 					<span className={mini}>{field.label}</span>
-					<select value={v || "bullseye"} onChange={(e) => onChange(e.target.value)} className={inputCls}>
-						{ICON_OPTIONS.map((o) => (
-							<option key={o.value} value={o.value}>{o.label}</option>
-						))}
-					</select>
+					<IconPicker value={v || "target"} onChange={onChange} />
 				</div>
 			);
 		case "select":
@@ -299,7 +292,7 @@ function SubField({ field, item, index, onChange }) {
 					{items.map((s, i) => (
 						<div key={i} className="flex gap-2 mb-1.5">
 							<input value={s} onChange={(e) => onChange(items.map((x, j) => (j === i ? e.target.value : x)))} className={inputCls} aria-label={`${field.label} ${i + 1}`} />
-							<button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} className="text-red-400 px-2" aria-label={`Retirer ${i + 1}`}>✕</button>
+							<button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} className="text-red-400 px-2" aria-label={`Retirer ${i + 1}`}><Icon name="x" size={14} /></button>
 						</div>
 					))}
 					<button type="button" className={btnGhost} onClick={() => onChange([...items, ""])}>+ Ajouter</button>

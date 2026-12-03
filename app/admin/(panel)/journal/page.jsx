@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import Icon from "@/components/ui/Icon";
 import { motion, AnimatePresence } from "framer-motion";
 import { getLoginLogs, getActivityLogs, getLogFacets, logExportUrl } from "@/lib/store";
 import { formatLogDate, formatLogTime, sessionEnd } from "@/lib/adminLogFormat";
@@ -42,8 +43,8 @@ function Pagination({ data, onPage }) {
     <div className="flex items-center justify-between mt-4 text-sm">
       <span className="text-gray-500">{data.total} entrée{data.total > 1 ? "s" : ""} · page {data.page} / {data.pages}</span>
       <div className="flex gap-2">
-        <button className={btnSecondary} disabled={data.page <= 1} onClick={() => onPage(data.page - 1)}>← Précédent</button>
-        <button className={btnSecondary} disabled={data.page >= data.pages} onClick={() => onPage(data.page + 1)}>Suivant →</button>
+        <button className={btnSecondary} disabled={data.page <= 1} onClick={() => onPage(data.page - 1)} className="inline-flex items-center gap-1"><Icon name="arrow-left" size={14} /> Précédent</button>
+        <button className={btnSecondary} disabled={data.page >= data.pages} onClick={() => onPage(data.page + 1)} className="inline-flex items-center gap-1">Suivant <Icon name="arrow-right" size={14} /></button>
       </div>
     </div>
   );
@@ -74,7 +75,7 @@ function ActivityRow({ a }) {
             <ul className="mt-2 space-y-1 bg-[#f7faff] rounded-xl p-3">
               {a.changes.map((c, i) => (
                 <li key={i} className="text-xs text-gray-600 break-words">
-                  <span className="font-semibold text-gray-800">{c.field}</span> : <span className="line-through text-gray-400">{c.from}</span> → <span className="text-gray-800">{c.to}</span>
+                  <span className="font-semibold text-gray-800">{c.field}</span> : <span className="line-through text-gray-400">{c.from}</span> <Icon name="arrow-right" size={12} className="inline-block align-[-0.1em]" /> <span className="text-gray-800">{c.to}</span>
                 </li>
               ))}
             </ul>
@@ -194,8 +195,8 @@ export default function AdminJournalPage() {
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-gray-400 hidden sm:inline">🔒 Journal en lecture seule</span>
-          <button className={btnSecondary} onClick={exportCsv}>⬇ Exporter en CSV</button>
+          <span className="text-xs text-gray-400 hidden sm:inline"><Icon name="lock" size={12} className="inline-block align-[-0.1em] mr-1" />Journal en lecture seule</span>
+          <button className={btnSecondary} onClick={exportCsv}><Icon name="download" size={14} className="inline-block align-[-0.15em] mr-1" /> Exporter en CSV</button>
         </div>
       </div>
 

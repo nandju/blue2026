@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import Icon from "@/components/ui/Icon";
 import { motion, AnimatePresence } from "framer-motion";
 import { updateCourse, addCourse, courseAiAction } from "@/lib/store";
 import { publishBlockers } from "@/lib/courseRules";
@@ -149,7 +150,7 @@ export default function CourseEditor({ course, isNew, onSaved, onClose }) {
 							{dirty ? " · modifications non enregistrées" : ""}
 						</p>
 					</div>
-					<button onClick={tryClose} className="text-gray-400 hover:text-gray-600 text-xl" aria-label="Fermer">✕</button>
+					<button onClick={tryClose} className="text-gray-400 hover:text-gray-600 min-w-10 min-h-10 flex items-center justify-center rounded-lg hover:bg-gray-100" aria-label="Fermer"><Icon name="x" size={20} /></button>
 				</div>
 
 				{/* Onglets */}
@@ -231,7 +232,7 @@ export default function CourseEditor({ course, isNew, onSaved, onClose }) {
 									{form.objectives.map((o, i) => (
 										<div key={i} className="flex gap-2">
 											<input value={o} onChange={(e) => updObjective(i, e.target.value)} className={inputCls} placeholder={`Objectif ${i + 1}`} />
-											<button type="button" className={btnDanger} onClick={() => set({ objectives: form.objectives.filter((_, j) => j !== i) })}>✕</button>
+											<button type="button" className={btnDanger} onClick={() => set({ objectives: form.objectives.filter((_, j) => j !== i) })}><Icon name="x" size={14} /></button>
 										</div>
 									))}
 									{!form.objectives.length && <p className="text-xs text-gray-400">Aucun objectif — affiché sur la page de la formation.</p>}
@@ -254,7 +255,7 @@ export default function CourseEditor({ course, isNew, onSaved, onClose }) {
 												{hasAi && (
 													<button type="button" disabled={aiBusy !== null} onClick={() => runAi("section", i, `Régénérer le module ${i + 1}`)}
 														className={btnGhost}>
-														{aiBusy === `section:${i}` ? "Génération…" : "✨ Régénérer"}
+														{aiBusy === `section:${i}` ? "Génération…" : "Régénérer"}
 													</button>
 												)}
 												<button type="button" className={btnGhost}
@@ -278,7 +279,7 @@ export default function CourseEditor({ course, isNew, onSaved, onClose }) {
 														<div key={ki} className="flex gap-2">
 															<input value={k} onChange={(e) => updSection(i, { keyPoints: s.keyPoints.map((x, xj) => (xj === ki ? e.target.value : x)) })}
 																className={`${inputCls} !py-1.5 text-xs`} placeholder={`Point clé ${ki + 1}`} />
-															<button type="button" className={btnDanger} onClick={() => updSection(i, { keyPoints: s.keyPoints.filter((_, xj) => xj !== ki) })}>✕</button>
+															<button type="button" className={btnDanger} onClick={() => updSection(i, { keyPoints: s.keyPoints.filter((_, xj) => xj !== ki) })}><Icon name="x" size={14} /></button>
 														</div>
 													))}
 												</div>
@@ -302,10 +303,10 @@ export default function CourseEditor({ course, isNew, onSaved, onClose }) {
 								{hasAi && (
 									<span className="float-right flex gap-2">
 										<button type="button" disabled={aiBusy !== null} onClick={() => runAi("quiz", undefined, "Régénérer le quiz")} className={btnGhost}>
-											{aiBusy === "quiz" ? "Génération…" : "✨ Régénérer le quiz"}
+											{aiBusy === "quiz" ? "Génération…" : "Régénérer le quiz"}
 										</button>
 										<button type="button" disabled={aiBusy !== null} onClick={() => runAi("questions", undefined, "Ajouter 5 questions")} className={btnGhost}>
-											{aiBusy === "questions" ? "Génération…" : "✨ +5 questions"}
+											{aiBusy === "questions" ? "Génération…" : "+5 questions"}
 										</button>
 									</span>
 								)}
@@ -337,7 +338,7 @@ export default function CourseEditor({ course, isNew, onSaved, onClose }) {
 																onClick={() => {
 																	const options = q.options.filter((_, j) => j !== oi);
 																	updQuestion(i, { options, answer: q.answer > oi ? q.answer - 1 : q.answer === oi ? 0 : q.answer });
-																}}>✕</button>
+																}}><Icon name="x" size={14} /></button>
 														)}
 													</div>
 												))}
@@ -361,7 +362,7 @@ export default function CourseEditor({ course, isNew, onSaved, onClose }) {
 						<div className="space-y-4">
 							{form.source_pdf?.url && (
 								<div className="bg-[rgba(13,110,187,0.05)] border border-[rgba(13,110,187,0.15)] rounded-xl px-4 py-3 text-sm text-[#0D6EBB]">
-									📄 PDF source : <strong>{form.source_pdf.name}</strong> — utilisé par les outils IA et visible en ressource pour les apprenants.
+									<Icon name="file-text" size={15} className="inline-block align-[-0.15em] mr-1" /> PDF source : <strong>{form.source_pdf.name}</strong> — utilisé par les outils IA et visible en ressource pour les apprenants.
 								</div>
 							)}
 							<div className="bg-white rounded-xl border border-[rgba(13,110,187,0.12)] p-5 space-y-3">
@@ -391,7 +392,7 @@ export default function CourseEditor({ course, isNew, onSaved, onClose }) {
 										<div key={i} className="flex gap-2">
 											<input value={g.term} onChange={(e) => updGlossary(i, { term: e.target.value })} placeholder="Terme" className={`${inputCls} !w-52`} />
 											<input value={g.definition} onChange={(e) => updGlossary(i, { definition: e.target.value })} placeholder="Définition" className={`${inputCls} flex-1`} />
-											<button type="button" className={btnDanger} onClick={() => set({ glossary: form.glossary.filter((_, j) => j !== i) })}>✕</button>
+											<button type="button" className={btnDanger} onClick={() => set({ glossary: form.glossary.filter((_, j) => j !== i) })}><Icon name="x" size={14} /></button>
 										</div>
 									))}
 								</div>
@@ -411,7 +412,7 @@ export default function CourseEditor({ course, isNew, onSaved, onClose }) {
 						{!isNew && (
 							<>
 								<a href={`/academy/${form.id}`} target="_blank" rel="noreferrer" className={btnSecondary}>
-									Prévisualiser ↗
+									Prévisualiser <Icon name="arrow-up-right" size={14} className="inline-block align-[-0.15em]" />
 								</a>
 								{form.status === "published" ? (
 									<button onClick={unpublish} disabled={publishing || saving} className={btnSecondary}>
@@ -459,7 +460,7 @@ export default function CourseEditor({ course, isNew, onSaved, onClose }) {
 											<ul className="mt-1 text-gray-600">
 												{q.options.map((o, oi) => (
 													<li key={oi} className={oi === q.answer ? "text-[#0a8f78] font-semibold" : ""}>
-														{oi === q.answer ? "✓ " : "· "}{o}
+														{oi === q.answer ? <Icon name="check" size={13} className="inline-block align-[-0.15em] mr-1" /> : <span className="inline-block w-4 mr-1">·</span>}{o}
 													</li>
 												))}
 											</ul>

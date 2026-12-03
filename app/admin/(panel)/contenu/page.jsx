@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { getAdminContent, saveContentSection } from "@/lib/store";
 import { CONTENT_PAGES, SECTION_SCHEMAS, pageSections, sectionSchema } from "@/lib/content/schemas";
@@ -28,7 +29,7 @@ function HomeLayoutEditor({ entry, onSaved, setMessage }) {
 		try {
 			const res = await saveContentSection("home", "layout", value);
 			onSaved("home.layout", res);
-			setMessage({ type: "ok", text: value === null ? "✓ Mise en page par défaut rétablie" : "✓ Mise en page enregistrée" });
+			setMessage({ type: "ok", text: value === null ? "Mise en page par défaut rétablie" : "Mise en page enregistrée" });
 		} catch (e) {
 			setMessage({ type: "error", text: e.message });
 		} finally {
@@ -65,7 +66,7 @@ function HomeLayoutEditor({ entry, onSaved, setMessage }) {
 				{!entry?.isDefault && (
 					<button type="button" className={btnGhost} disabled={saving}
 						onClick={() => confirm("Rétablir l'ordre et la visibilité par défaut ?") && save(null)}>
-						↺ Tout rétablir
+						<Icon name="rotate-ccw" size={14} className="inline-block align-[-0.15em] mr-1" /> Tout rétablir
 					</button>
 				)}
 			</div>
@@ -95,7 +96,7 @@ function SectionEditor({ pageId, sectionId, entry, onSaved, setMessage, register
 			const res = await saveContentSection(pageId, sectionId, value);
 			onSaved(`${pageId}.${sectionId}`, res);
 			setOverrides(res.overrides || {});
-			setMessage({ type: "ok", text: value === null ? "✓ Section rétablie par défaut" : "✓ Section enregistrée — visible immédiatement sur le site" });
+			setMessage({ type: "ok", text: value === null ? "Section rétablie par défaut" : "Section enregistrée — visible immédiatement sur le site" });
 		} catch (e) {
 			setMessage({ type: "error", text: e.message });
 		} finally {
@@ -126,7 +127,7 @@ function SectionEditor({ pageId, sectionId, entry, onSaved, setMessage, register
 				{!entry?.isDefault && (
 					<button type="button" className={btnGhost} disabled={saving}
 						onClick={() => confirm("Rétablir toute la section par défaut ?") && save(null)}>
-						↺ Tout rétablir
+						<Icon name="rotate-ccw" size={14} className="inline-block align-[-0.15em] mr-1" /> Tout rétablir
 					</button>
 				)}
 			</div>
@@ -201,7 +202,7 @@ export default function AdminContenuPage() {
 							className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${
 								sectionId === "layout" ? "bg-[#0D6EBB] text-white" : "text-gray-700 hover:bg-[rgba(13,110,187,0.06)]"
 							}`}>
-							🧩 Ordre & visibilité
+							<Icon name="puzzle" size={15} className="inline-block align-[-0.15em] mr-1.5" />Ordre & visibilité
 							{sections?.["home.layout"] && !sections["home.layout"].isDefault && <span className="ml-1.5 text-[10px] opacity-70">• modifié</span>}
 						</button>
 					)}
@@ -222,7 +223,7 @@ export default function AdminContenuPage() {
 							className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${
 								sectionId === "__projects" ? "bg-[#0D6EBB] text-white" : "text-gray-700 hover:bg-[rgba(13,110,187,0.06)]"
 							}`}>
-							🗂 Actions / Projets
+							<Icon name="folders" size={15} className="inline-block align-[-0.15em] mr-1.5" />Actions / Projets
 						</button>
 					)}
 				</nav>
@@ -248,7 +249,7 @@ export default function AdminContenuPage() {
 						</div>
 						{page?.path && (
 							<Link href={page.path} target="_blank" className={btnSecondary}>
-								Voir sur le site ↗
+								Voir sur le site <Icon name="arrow-up-right" size={14} className="inline-block align-[-0.15em]" />
 							</Link>
 						)}
 					</div>

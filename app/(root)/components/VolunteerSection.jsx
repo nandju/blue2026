@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Icon from "@/components/ui/Icon";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
@@ -80,7 +81,7 @@ export default function VolunteerSection() {
 										{volunteer.firstName} {volunteer.lastName}
 									</h3>
 									{volunteer.location && (
-										<p className="mt-1 text-sm text-gray-500">📍 {volunteer.location}</p>
+										<p className="mt-1 flex items-center justify-center gap-1.5 text-sm text-gray-500"><Icon name="map-pin" size={14} /> {volunteer.location}</p>
 									)}
 									{volunteer.actions && (
 										<div className="mt-5">
@@ -99,7 +100,7 @@ export default function VolunteerSection() {
 						</motion.div>
 					) : (
 						<div className="mx-auto max-w-2xl text-center bg-white rounded-3xl border border-[var(--color-primary)]/10 p-10">
-							<p className="text-4xl mb-4">🌟</p>
+							<div className="flex justify-center mb-4 text-[var(--color-secondary)]"><Icon name="star" size={40} /></div>
 							<p className="text-gray-600">{c.emptyText}</p>
 							{c.emptyCta?.href && (
 								<Link

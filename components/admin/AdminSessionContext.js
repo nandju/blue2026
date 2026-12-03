@@ -7,14 +7,14 @@ export const AdminSessionContext = createContext(null);
 export const useAdminSession = () => useContext(AdminSessionContext);
 
 export const ADMIN_NAV_ITEMS = [
-  { href: "/admin/dashboard", label: "Tableau de bord", icon: "📊" },
-  { href: "/admin/contenu", label: "Contenu", icon: "✏️" },
-  { href: "/admin/webmaster", label: "Webmaster", icon: "🎨" },
-  { href: "/admin/benevole-du-mois", label: "Bénévole du mois", icon: "🌟" },
-  { href: "/admin/recrutement", label: "Recrutement", icon: "📣" },
-  { href: "/admin/membres", label: "Membres", icon: "👥" },
-  { href: "/admin/formations", label: "Formations", icon: "🎓" },
-  { href: "/admin/mr-blue", label: "MR BLUE", icon: "💬" },
-  { href: "/admin/medias", label: "Médias", icon: "🖼️" },
-  { href: "/admin/journal", label: "Journal", icon: "📜" },
+  { href: "/admin/dashboard", label: "Tableau de bord", icon: "layout-dashboard" },
+  { href: "/admin/contenu", label: "Contenu", icon: "pencil" },
+  { href: "/admin/webmaster", label: "Webmaster", icon: "palette" },
+  { href: "/admin/benevole-du-mois", label: "Bénévole du mois", icon: "star" },
+  { href: "/admin/recrutement", label: "Recrutement", icon: "megaphone" },
+  { href: "/admin/membres", label: "Membres", icon: "id-card" },
+  { href: "/admin/formations", label: "Formations", icon: "graduation-cap" },
+  { href: "/admin/mr-blue", label: "MR BLUE", icon: "bot" },
+  { href: "/admin/medias", label: "Médias", icon: "image" },
+  { href: "/admin/journal", label: "Journal", icon: "scroll-text" },
 ];

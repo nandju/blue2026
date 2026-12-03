@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import Icon from "@/components/ui/Icon";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import {
@@ -17,7 +18,7 @@ const DATE_FILTERS = [
 function StatCard({ icon, label, value, color }) {
   return (
     <div className="bg-white rounded-2xl p-5 border border-[rgba(13,110,187,0.1)] flex items-center gap-4">
-      <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-2xl ${color}`}>{icon}</div>
+      <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-2xl ${color}`}><Icon name={icon} size={22} /></div>
       <div>
         <p className="text-2xl font-bold text-gray-900">{value}</p>
         <p className="text-xs text-gray-500 mt-0.5">{label}</p>
@@ -41,7 +42,7 @@ function UserCard({ user, selected, onClick }) {
         </div>
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-gray-900 text-sm truncate">{user.firstName} {user.lastName}</p>
-          <p className="text-xs text-gray-500 truncate">📍 {user.location || "—"}</p>
+          <p className="text-xs text-gray-500 truncate"><Icon name="map-pin" size={11} className="inline-block align-[-0.1em] mr-0.5" />{user.location || "—"}</p>
         </div>
         <span className="text-[10px] text-gray-400 flex-shrink-0">{date}</span>
       </div>
@@ -70,7 +71,7 @@ function UserProfile({ user, messages, onDelete }) {
           </div>
           <div>
             <h3 className="text-white font-bold text-lg">{user.firstName} {user.lastName}</h3>
-            <p className="text-white/80 text-sm">📍 {user.location}</p>
+            <p className="text-white/80 text-sm"><Icon name="map-pin" size={13} className="inline-block align-[-0.15em] mr-1" />{user.location}</p>
           </div>
           <div className="ml-auto text-right">
             <p className="text-white/70 text-xs">Conversations</p>
@@ -81,12 +82,12 @@ function UserProfile({ user, messages, onDelete }) {
           <Link
             href={`/admin/membres?chatUser=${encodeURIComponent(user.id)}`}
             className="text-xs font-semibold bg-white/20 hover:bg-white/30 text-white rounded-lg px-3 py-1.5 transition-colors">
-            👤 Créer une fiche membre
+            <Icon name="user" size={15} className="inline-block align-[-0.15em] mr-1" /> Créer une fiche membre
           </Link>
           <a
             href={chatConversationExportUrl(user.id)}
             className="text-xs font-semibold bg-white/20 hover:bg-white/30 text-white rounded-lg px-3 py-1.5 transition-colors">
-            Export CSV ↓
+            Export CSV <Icon name="download" size={14} className="inline-block align-[-0.15em]" />
           </a>
           <button
             onClick={() => onDelete(user)}
@@ -194,9 +195,9 @@ export default function ConversationsPanel() {
         <div className="flex items-center gap-3">
           <a href={chatProfilesExportUrl()}
             className="text-sm text-[#0D6EBB] border border-[rgba(13,110,187,0.25)] rounded-xl px-3 py-1.5 font-semibold hover:bg-[rgba(13,110,187,0.06)] transition-colors">
-            Export profils CSV ↓
+            Export profils CSV <Icon name="download" size={14} className="inline-block align-[-0.15em]" />
           </a>
-          <button onClick={loadData} className="text-sm text-[#0D6EBB] hover:text-[#0DBD9F] transition-colors">↻ Actualiser</button>
+          <button onClick={loadData} className="text-sm text-[#0D6EBB] hover:text-[#0DBD9F] transition-colors"><Icon name="refresh" size={13} className="inline-block align-[-0.15em] mr-1" />Actualiser</button>
         </div>
       </div>
       {error && <p className="text-sm text-red-500 bg-red-50 rounded-xl px-4 py-3 mb-4">{error}</p>}
@@ -204,9 +205,9 @@ export default function ConversationsPanel() {
       <div className="flex-1 space-y-6 max-w-[1400px] w-full">
         {/* Stats */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard icon="👥" label="Utilisateurs total" value={stats.totalUsers} color="bg-blue-50 text-blue-600" />
-          <StatCard icon="💬" label="Conversations total" value={stats.totalMessages} color="bg-teal-50 text-teal-600" />
-          <StatCard icon="🆕" label="Nouveaux aujourd'hui" value={stats.newToday} color="bg-green-50 text-green-600" />
+          <StatCard icon="users" label="Utilisateurs total" value={stats.totalUsers} color="bg-blue-50 text-blue-600" />
+          <StatCard icon="message" label="Conversations total" value={stats.totalMessages} color="bg-teal-50 text-teal-600" />
+          <StatCard icon="user-plus" label="Nouveaux aujourd'hui" value={stats.newToday} color="bg-green-50 text-green-600" />
           <div className="bg-white rounded-2xl p-5 border border-[rgba(13,110,187,0.1)]">
             <p className="text-xs text-gray-500 mb-2 font-medium">Top localités</p>
             {stats.topLocations?.length === 0 && <p className="text-xs text-gray-400">Aucune donnée</p>}
@@ -245,7 +246,7 @@ export default function ConversationsPanel() {
             <div className="flex-1 overflow-y-auto space-y-2 pr-1">
               {filteredUsers.length === 0 ? (
                 <div className="text-center py-12">
-                  <p className="text-4xl mb-3">💬</p>
+                  <div className="flex justify-center mb-3 text-gray-300"><Icon name="message" size={36} /></div>
                   <p className="text-sm text-gray-400">Aucun utilisateur trouvé</p>
                 </div>
               ) : (

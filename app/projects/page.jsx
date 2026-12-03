@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import Image from "next/image";
+import Icon from "@/components/ui/Icon";
 
 import PageHero, { HeroButton } from "@/components/PageHero";
 import SectionHeader from "@/components/SectionHeader";
@@ -97,7 +98,7 @@ export default function ProjectsPage() {
 								<Link
 									href={`/projects/${featured.slug}`}
 									className="mt-7 inline-block rounded-full bg-[var(--color-primary)] px-7 py-3 text-sm font-semibold text-white shadow-lg hover:bg-[var(--color-secondary)] transition-colors duration-300">
-									{feat.ctaLabel || "Découvrir le projet →"}
+									{feat.ctaLabel || "Découvrir le projet"} <Icon name="arrow-right" size={15} className="inline-block align-[-0.15em]" />
 								</Link>
 							</motion.div>
 						</div>

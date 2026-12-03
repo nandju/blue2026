@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Icon from "@/components/ui/Icon";
 import {
 	getSubmissions, getSubmission, updateSubmission, deleteSubmission,
 	bulkSubmissionStatus, submissionsExportUrl,
@@ -39,7 +40,7 @@ function DetailPanel({ sid, form, onClose, onChanged, onError }) {
 					<h3 className="font-bold text-[#073A63]">Candidature du {formatDateTime(s.createdAt)}</h3>
 					<p className="text-xs text-gray-400 mt-0.5">{s.email || "—"} {s.phone ? `· ${s.phone}` : ""}</p>
 				</div>
-				<button onClick={onClose} className={btnGhost}>Fermer ✕</button>
+				<button onClick={onClose} className={btnGhost}><Icon name="x" size={14} className="inline-block align-[-0.15em] ml-1" />Fermer</button>
 			</div>
 
 			{/* Réponses avec leurs libellés (même les champs supprimés depuis) */}
@@ -53,7 +54,7 @@ function DetailPanel({ sid, form, onClose, onChanged, onError }) {
 							<span className="text-gray-800">
 								{isFile ? (
 									<a href={`/api/admin/recruitment/files/${v.storagePath}`} target="_blank" rel="noopener noreferrer"
-										className="text-[#0D6EBB] underline hover:text-[#0DBD9F]">📎 {v.name}</a>
+										className="text-[#0D6EBB] underline hover:text-[#0DBD9F]"><Icon name="paperclip" size={12} className="inline-block align-[-0.15em] mr-0.5" />{v.name}</a>
 								) : answerText(v)}
 							</span>
 						</div>
@@ -96,7 +97,7 @@ function DetailPanel({ sid, form, onClose, onChanged, onError }) {
 					<ul className="text-xs text-gray-500 space-y-1">
 						{s.history.map((h, i) => (
 							<li key={i}>
-								{h.from ? `${SUBMISSION_STATUSES[h.from] || h.from} → ` : ""}{SUBMISSION_STATUSES[h.status] || h.status}
+								{h.from ? `${SUBMISSION_STATUSES[h.from] || h.from} › ` : ""}{SUBMISSION_STATUSES[h.status] || h.status}
 								{" — "}{formatDateTime(h.at)}{h.by ? ` · ${h.by}` : ""}
 							</li>
 						))}
@@ -111,7 +112,7 @@ function DetailPanel({ sid, form, onClose, onChanged, onError }) {
 						href={`/admin/membres?from=${s.id}`}
 						title={JSON.stringify(draft, null, 2)}
 						className={btnSecondary}>
-						👥 Convertir en membre BLUE
+						<Icon name="users" size={14} className="inline-block align-[-0.15em] mr-1" /> Convertir en membre BLUE
 					</a>
 				) : (
 					<span className="text-xs text-gray-400">Le bouton « Convertir en membre » est disponible sur une candidature acceptée.</span>
@@ -179,7 +180,7 @@ export default function SubmissionsPanel({ form, onError }) {
 					<option value="oldest">Plus anciennes</option>
 				</select>
 				<span className="text-xs text-gray-400 ml-auto">{data?.total ?? 0} candidature(s)</span>
-				<a href={submissionsExportUrl(form.id, filters)} className={btnSecondary + " text-xs"}>⬇ Export CSV</a>
+				<a href={submissionsExportUrl(form.id, filters)} className={btnSecondary + " text-xs"}><Icon name="download" size={13} className="inline-block align-[-0.15em] mr-1" />Export CSV</a>
 			</div>
 
 			{/* Actions groupées */}
@@ -231,7 +232,7 @@ export default function SubmissionsPanel({ form, onError }) {
 											{SUBMISSION_STATUSES[s.status] || s.status}
 										</span>
 									</td>
-									<td className="p-3 text-xs text-[#0D6EBB] font-medium">Détails →</td>
+									<td className="p-3 text-xs text-[#0D6EBB] font-medium"><span className="inline-flex items-center gap-1">Détails <Icon name="arrow-right" size={12} /></span></td>
 								</tr>
 							))}
 						</tbody>
@@ -242,9 +243,9 @@ export default function SubmissionsPanel({ form, onError }) {
 			{/* Pagination */}
 			{totalPages > 1 && (
 				<div className="flex items-center justify-center gap-2">
-					<button disabled={filters.page <= 1} onClick={() => setFilters((f) => ({ ...f, page: f.page - 1 }))} className={btnSecondary + " !px-3 !py-1 text-xs"}>←</button>
+					<button disabled={filters.page <= 1} onClick={() => setFilters((f) => ({ ...f, page: f.page - 1 }))} className={btnSecondary + " !px-3 !py-1 text-xs"}><Icon name="arrow-left" size={13} /></button>
 					<span className="text-xs text-gray-500">{filters.page} / {totalPages}</span>
-					<button disabled={filters.page >= totalPages} onClick={() => setFilters((f) => ({ ...f, page: f.page + 1 }))} className={btnSecondary + " !px-3 !py-1 text-xs"}>→</button>
+					<button disabled={filters.page >= totalPages} onClick={() => setFilters((f) => ({ ...f, page: f.page + 1 }))} className={btnSecondary + " !px-3 !py-1 text-xs"}><Icon name="arrow-right" size={13} /></button>
 				</div>
 			)}
 		</div>

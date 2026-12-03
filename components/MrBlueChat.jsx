@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 import { addChatUser, getChatUserBySession, addChatMessage } from "@/lib/store";
 import { useSiteSettings } from "@/components/SiteContentProvider";
 import { ONBOARDING_KEYS, pathMatches, fillTemplate } from "@/lib/mrblueModel";
+import Icon from "@/components/ui/Icon";
+import { SiteLogo } from "@/components/BrandLogo";
 
 const SESSION_KEY = "mr_blue_session";
 
@@ -37,12 +39,12 @@ const formatText = (text) => {
   return text.split("\n").map((line, i, arr) => (
     <span key={i}>
       {line.split(/(https?:\/\/[^\s]+|\/[\w\-/]*|\*\*[^*]+\*\*)/g).map((part, j) => {
-        // Les URL ne s'affichent jamais en clair : bouton « Ouvrir le lien ↗ ».
+        // Les URL ne s'affichent jamais en clair : bouton « Ouvrir le lien ».
         if (/^https?:\/\//.test(part)) {
           return (
             <a key={j} href={part} target="_blank" rel="noopener noreferrer"
               className="inline-flex items-center gap-1 mt-1 mb-0.5 px-3 py-1 rounded-lg bg-[rgb(var(--color-primary-rgb)/0.08)] text-[var(--color-primary)] text-xs font-semibold hover:bg-[rgb(var(--color-primary-rgb)/0.16)] transition-colors">
-              Ouvrir le lien ↗
+              Ouvrir le lien <Icon name="arrow-up-right" size={12} />
             </a>
           );
         }
@@ -51,7 +53,7 @@ const formatText = (text) => {
           return (
             <a key={j} href={part}
               className="inline-flex items-center gap-1 mt-1 mb-0.5 px-3 py-1 rounded-lg bg-[rgb(var(--color-primary-rgb)/0.08)] text-[var(--color-primary)] text-xs font-semibold hover:bg-[rgb(var(--color-primary-rgb)/0.16)] transition-colors">
-              Ouvrir le lien ↗
+              Ouvrir le lien <Icon name="arrow-up-right" size={12} />
             </a>
           );
         }
@@ -271,8 +273,8 @@ export default function MrBlueChat() {
         )}
         <AnimatePresence mode="wait">
           {isOpen
-            ? <motion.span key="x" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} className="relative text-2xl font-bold">✕</motion.span>
-            : <motion.span key="c" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} className="relative text-2xl font-bold">💬</motion.span>
+            ? <motion.span key="x" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} className="relative flex"><Icon name="x" size={24} strokeWidth={2.25} /></motion.span>
+            : <motion.span key="c" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} className="relative flex"><Icon name="message-circle" size={26} strokeWidth={2} /></motion.span>
           }
         </AnimatePresence>
       </motion.button>
@@ -284,7 +286,7 @@ export default function MrBlueChat() {
             animate={{ opacity: 1, x: 0, transition: { delay: 2 } }}
             exit={{ opacity: 0, x: 20 }}
             className="fixed bottom-10 right-24 z-[99] bg-white text-[var(--color-primary)] text-xs font-semibold px-4 py-2 rounded-full shadow-lg border border-[rgb(var(--color-primary-rgb)/0.15)] pointer-events-none hidden md:block">
-            Discutez avec MR BLUE 👋
+            Discutez avec MR BLUE
           </motion.div>
         )}
       </AnimatePresence>
@@ -305,10 +307,9 @@ export default function MrBlueChat() {
                 transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
               />
               <motion.div
-                className="relative w-10 h-10 rounded-full bg-white flex items-center justify-center text-[var(--color-primary)] font-bold text-lg shadow-md"
                 animate={{ y: [0, -3, 0] }}
                 transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}>
-                MB
+                <SiteLogo size={40} variant="chat" className="shadow-md" />
               </motion.div>
               <div className="relative">
                 <p className="text-white font-bold text-sm">MR BLUE</p>
@@ -350,7 +351,7 @@ export default function MrBlueChat() {
                         {formatText(msg.content)}
                         <Link href="/recrutement"
                           className="mt-2 flex items-center gap-2 bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-secondary)] text-white rounded-xl px-3 py-2 text-xs font-semibold hover:opacity-90 transition-opacity">
-                          <span>📣</span> Voir les recrutements en cours
+                          <Icon name="megaphone" size={14} /> Voir les recrutements en cours
                         </Link>
                       </div>
                     ) : (
@@ -408,12 +409,10 @@ export default function MrBlueChat() {
                 <motion.button onClick={handleSend} whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
                   disabled={!input.trim() || localTyping || isStreaming}
                   className="w-10 h-10 rounded-full bg-[var(--color-primary)] text-white flex items-center justify-center disabled:opacity-40 transition-opacity flex-shrink-0">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" />
-                  </svg>
+                  <Icon name="send" size={18} strokeWidth={2.25} />
                 </motion.button>
               </div>
-              <p className="text-center text-[10px] text-gray-400 mt-2">Propulsé par BLUE 🌊 · IA</p>
+              <p className="flex items-center justify-center gap-1 text-center text-[10px] text-gray-400 mt-2">Propulsé par BLUE <Icon name="waves" size={11} /> · IA</p>
             </div>
           </motion.div>
         )}

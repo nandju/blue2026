@@ -2,12 +2,12 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import Icon from "@/components/ui/Icon";
 
 import PageHero, { HeroButton } from "@/components/PageHero";
 import SectionHeader from "@/components/SectionHeader";
 import { useContent } from "@/components/SiteContentProvider";
-import { contentIcon } from "@/lib/content/icons";
+import { contentIconName } from "@/lib/content/icons";
 
 function Buttons({ buttons }) {
 	return (buttons || []).map((b, i) =>
@@ -87,7 +87,7 @@ export default function AboutPage() {
 							viewport={{ once: true }}
 							transition={{ delay: i * 0.12, duration: 0.6 }}>
 							<span className="inline-flex w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] text-white items-center justify-center text-2xl shadow-md">
-								<FontAwesomeIcon icon={contentIcon(card.icon)} />
+								<Icon name={contentIconName(card.icon)} />
 							</span>
 							<h3 className="mt-6 text-2xl font-bold text-[var(--color-dark)]">{card.title}</h3>
 							<p className="mt-3 text-gray-600 leading-relaxed">{card.text}</p>
@@ -114,7 +114,7 @@ export default function AboutPage() {
 								viewport={{ once: true, margin: "-60px" }}
 								transition={{ delay: i * 0.1, duration: 0.5 }}>
 								<span className="inline-flex w-16 h-16 rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)] items-center justify-center text-2xl">
-									<FontAwesomeIcon icon={contentIcon(a.icon)} />
+									<Icon name={contentIconName(a.icon)} />
 								</span>
 								<h3 className="mt-5 text-xl font-bold text-[var(--color-dark)]">{a.title}</h3>
 								<p className="mt-3 text-sm text-gray-600 leading-relaxed">{a.text}</p>
@@ -132,7 +132,7 @@ export default function AboutPage() {
 							<span
 								key={`${v.name}-${i}`}
 								className="inline-flex items-center gap-2 rounded-full border border-[var(--color-primary)]/20 bg-white px-5 py-2.5 text-sm font-medium text-[var(--color-dark)]">
-								<FontAwesomeIcon icon={contentIcon(v.icon)} className="text-[var(--color-secondary)]" />
+								<Icon name={contentIconName(v.icon)} size={16} className="text-[var(--color-secondary)]" />
 								{v.name}
 							</span>
 						))}

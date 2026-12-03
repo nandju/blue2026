@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { useContent, useSiteSettings } from "@/components/SiteContentProvider";
+import { SiteLogo } from "@/components/BrandLogo";
 
 const overlayVariants = {
 	open: {
@@ -76,12 +77,7 @@ export default function Navbar() {
 				}`}>
 				<div className="mx-auto max-w-7xl px-5 md:px-8 h-16 md:h-20 flex items-center justify-between">
 					<Link href="/" className="flex items-center gap-3 shrink-0" aria-label={`${identity.name || "BLUE"} — Accueil`}>
-						<span className="relative w-9 h-9 md:w-10 md:h-10 rounded-full overflow-hidden bg-white/90 flex items-center justify-center shadow">
-							{identity.logo && (
-								// eslint-disable-next-line @next/next/no-img-element
-								<img src={identity.logo} alt={`Logo ${identity.name || "BLUE"}`} className="w-full h-full object-contain p-0.5" />
-							)}
-						</span>
+						<SiteLogo size={40} variant="navbar" className="shadow" />
 						<span
 							className={`text-xl md:text-2xl font-extrabold tracking-[0.18em] transition-colors duration-500 ${
 								solid && !isOpen ? "text-[var(--color-primary)]" : "text-white"

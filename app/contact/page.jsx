@@ -11,13 +11,7 @@ import {
 	faTiktok,
 	faYoutube,
 } from "@fortawesome/free-brands-svg-icons";
-import {
-	faPhone,
-	faEnvelope,
-	faLocationDot,
-	faComments,
-	faArrowRight,
-} from "@fortawesome/free-solid-svg-icons";
+import Icon from "@/components/ui/Icon";
 
 import PageHero, { HeroButton } from "@/components/PageHero";
 import SectionHeader from "@/components/SectionHeader";
@@ -44,17 +38,17 @@ export default function ContactPage() {
 	const phones = (contact.phones || []).filter(Boolean);
 	const cards = [
 		phones.length > 0 && {
-			icon: faPhone,
+			icon: "phone",
 			title: "Téléphone",
 			lines: phones.map((p) => ({ label: p, href: `tel:${p.replace(/\s/g, "")}` })),
 		},
 		contact.email && {
-			icon: faEnvelope,
+			icon: "mail",
 			title: "Email",
 			lines: [{ label: contact.email, href: `mailto:${contact.email}` }],
 		},
 		contact.address && {
-			icon: faLocationDot,
+			icon: "map-pin",
 			title: "Localisation",
 			lines: [{ label: contact.address }],
 		},
@@ -97,7 +91,7 @@ export default function ContactPage() {
 								viewport={{ once: true, margin: "-60px" }}
 								transition={{ delay: i * 0.1, duration: 0.5 }}>
 								<span className="mx-auto inline-flex w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] text-white items-center justify-center text-xl shadow-md">
-									<FontAwesomeIcon icon={card.icon} />
+									<Icon name={card.icon} />
 								</span>
 								<h3 className="mt-5 text-lg font-bold text-[var(--color-dark)]">{card.title}</h3>
 								<div className="mt-3 space-y-1">
@@ -160,7 +154,7 @@ export default function ContactPage() {
 								href={recruit.cta.href}
 								className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-secondary)] text-white px-8 py-3 text-sm font-semibold hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300">
 								{recruit.cta.label}
-								<FontAwesomeIcon icon={faArrowRight} />
+								<Icon name="arrow-right" size={16} />
 							</Link>
 						)}
 					</motion.div>
@@ -175,7 +169,7 @@ export default function ContactPage() {
 						whileInView={{ opacity: 1, y: 0 }}
 						viewport={{ once: true }}>
 						<span className="mx-auto inline-flex w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] text-white items-center justify-center text-2xl shadow-md">
-							<FontAwesomeIcon icon={faComments} />
+							<Icon name="messages-square" size={20} />
 						</span>
 						<h2 className="mt-5 text-2xl md:text-3xl font-bold text-[var(--color-dark)]">
 							{mrblue.title}

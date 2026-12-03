@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { adminLogout, getAdminSession } from "@/lib/store";
+import Icon from "@/components/ui/Icon";
+import { SiteLogo } from "@/components/BrandLogo";
 import { shortName } from "@/components/admin/ui";
 import { AdminSessionContext as SessionContext, ADMIN_NAV_ITEMS as NAV_ITEMS } from "@/components/admin/AdminSessionContext";
 
@@ -41,7 +43,7 @@ export default function AdminPanelLayout({ children }) {
         <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-[rgba(13,110,187,0.1)] flex flex-col transition-transform md:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
           <div className="p-5 border-b border-[rgba(13,110,187,0.08)]">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#0D6EBB] flex items-center justify-center text-white font-bold text-sm">B</div>
+              <SiteLogo size={36} variant="sidebar" className="shadow" />
               <div>
                 <p className="font-bold text-gray-900 text-sm">BLUE Admin</p>
                 <p className="text-gray-400 text-xs">Espace d&apos;administration</p>
@@ -54,7 +56,7 @@ export default function AdminPanelLayout({ children }) {
               return (
                 <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined}
                   className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${active ? "bg-[rgba(13,110,187,0.1)] text-[#0D6EBB]" : "text-gray-600 hover:bg-gray-50"}`}>
-                  <span aria-hidden="true">{item.icon}</span> {item.label}
+                  <Icon name={item.icon} size={18} /> {item.label}
                 </Link>
               );
             })}
@@ -62,7 +64,7 @@ export default function AdminPanelLayout({ children }) {
           <div className="p-3 border-t border-[rgba(13,110,187,0.08)]">
             <button onClick={handleLogout}
               className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-red-400 hover:bg-red-50 transition-colors">
-              <span aria-hidden="true">🚪</span> Déconnexion
+              <Icon name="logout" size={18} /> Déconnexion
             </button>
           </div>
         </aside>
@@ -73,7 +75,7 @@ export default function AdminPanelLayout({ children }) {
           {/* Barre du haut */}
           <header className="bg-white border-b border-[rgba(13,110,187,0.1)] px-4 md:px-6 py-3 flex items-center justify-between gap-3 sticky top-0 z-30">
             <div className="flex items-center gap-3 min-w-0">
-              <button className="md:hidden text-[#0D6EBB] text-xl" onClick={() => setSidebarOpen(true)} aria-label="Ouvrir le menu">☰</button>
+              <button className="md:hidden text-[#0D6EBB] min-w-10 min-h-10 flex items-center justify-center" onClick={() => setSidebarOpen(true)} aria-label="Ouvrir le menu"><Icon name="menu" /></button>
               <h1 className="text-gray-900 font-bold truncate">{current?.label || "Administration"}</h1>
             </div>
             <div className="flex items-center gap-3 md:gap-4 shrink-0">
@@ -83,7 +85,7 @@ export default function AdminPanelLayout({ children }) {
                   Connecté : <span className="font-semibold text-gray-800">{shortName(session.name)}</span> — {session.department}
                 </p>
               )}
-              <Link href="/" className="text-sm text-[#0D6EBB] hover:text-[#0DBD9F] transition-colors whitespace-nowrap">← Site</Link>
+              <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-[#0D6EBB] hover:text-[#0DBD9F] transition-colors whitespace-nowrap"><Icon name="arrow-left" size={15} /> Site</Link>
             </div>
           </header>
 

@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
+import Icon from "@/components/ui/Icon";
 import { uploadMedia } from "@/lib/client/mediaUpload";
 import { UPLOAD_LIMITS, formatBytes } from "@/lib/uploadLimits";
 import MediaPreview from "./MediaPreview";
@@ -87,7 +88,7 @@ export default function GalleryEditor({ value, defaultItems = [], onChange, fold
               </div>
               <button type="button" onClick={() => commit(items.filter((_, idx) => idx !== i))}
                 className="text-red-400 hover:text-red-600 text-sm px-2 py-1 rounded-lg hover:bg-red-50" aria-label={`Retirer l'image ${i + 1}`}>
-                ✕
+                <Icon name="x" size={15} />
               </button>
             </li>
           ))}
@@ -110,13 +111,13 @@ export default function GalleryEditor({ value, defaultItems = [], onChange, fold
 
       <div className="flex flex-wrap gap-2 items-center">
         <button type="button" className={btnSecondary} disabled={!!uploading || items.length >= max} onClick={() => inputRef.current?.click()}>
-          ⬆ Ajouter des images
+          <Icon name="upload" size={14} className="inline-block align-[-0.15em] mr-1" /> Ajouter des images
         </button>
         <button type="button" className={btnSecondary} disabled={!!uploading || items.length >= max} onClick={() => setLibraryOpen(true)}>
-          🗂 Depuis la médiathèque
+          <Icon name="folders" size={14} className="inline-block align-[-0.15em] mr-1" /> Depuis la médiathèque
         </button>
         {!usingDefault && (
-          <button type="button" className={btnGhost} onClick={() => onChange(null)}>↺ Rétablir les images par défaut</button>
+          <button type="button" className={btnGhost} onClick={() => onChange(null)}><Icon name="rotate-ccw" size={14} className="inline-block align-[-0.15em] mr-1" /> Rétablir les images par défaut</button>
         )}
         <span className="text-[11px] text-gray-400">
           {items.length}/{max} · {UPLOAD_LIMITS.image.formats}, {formatBytes(UPLOAD_LIMITS.image.maxBytes)} max

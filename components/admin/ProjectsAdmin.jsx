@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Icon from "@/components/ui/Icon";
 import {
 	getAdminProjects,
 	createProject,
@@ -68,7 +69,7 @@ export default function ProjectsAdmin() {
 		try {
 			const rec = await updateProject(p.id, { show: !p.show });
 			setProjects((list) => list.map((x) => (String(x.id) === String(p.id) ? rec : x)));
-			setMessage({ type: "ok", text: rec.show ? "✓ Projet affiché sur le site" : "✓ Projet masqué" });
+			setMessage({ type: "ok", text: rec.show ? "Projet affiché sur le site" : "Projet masqué" });
 		} catch (e) {
 			setMessage({ type: "error", text: e.message });
 		}
@@ -79,7 +80,7 @@ export default function ProjectsAdmin() {
 		try {
 			await deleteProject(p.id);
 			setProjects((list) => list.filter((x) => String(x.id) !== String(p.id)));
-			setMessage({ type: "ok", text: "✓ Projet supprimé" });
+			setMessage({ type: "ok", text: "Projet supprimé" });
 		} catch (e) {
 			setMessage({ type: "error", text: e.message });
 		}
@@ -194,7 +195,7 @@ function ProjectForm({ mode, initial, onCancel, onDone }) {
 					<textarea value={s} rows={key === "desc" ? 3 : 1} onChange={(e) => patch({ [key]: data[key].map((x, j) => (j === i ? e.target.value : x)) })}
 						className={inputCls} aria-label={`${label} ${i + 1}`} />
 					<button type="button" onClick={() => patch({ [key]: data[key].filter((_, j) => j !== i) })} disabled={data[key].length <= 1}
-						className="text-red-400 hover:text-red-600 px-2 disabled:opacity-30" aria-label={`Retirer ${i + 1}`}>✕</button>
+						className="text-red-400 hover:text-red-600 px-2 disabled:opacity-30" aria-label={`Retirer ${i + 1}`}><Icon name="x" size={15} /></button>
 				</div>
 			))}
 			<button type="button" className={btnGhost} onClick={() => patch({ [key]: [...data[key], ""] })}>+ Ajouter</button>
@@ -205,7 +206,7 @@ function ProjectForm({ mode, initial, onCancel, onDone }) {
 		<div className={`${cardCls} p-6 space-y-5`}>
 			<div className="flex items-center justify-between">
 				<h3 className="font-bold text-gray-900">{mode === "create" ? "Nouveau projet" : `Modifier « ${initial.title} »`}</h3>
-				<button type="button" className={btnGhost} onClick={onCancel}>← Retour à la liste</button>
+				<button type="button" className={btnGhost} onClick={onCancel} className="inline-flex items-center gap-1"><Icon name="arrow-left" size={14} /> Retour à la liste</button>
 			</div>
 
 			<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

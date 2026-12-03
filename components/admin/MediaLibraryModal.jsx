@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Icon from "@/components/ui/Icon";
 import { motion, AnimatePresence } from "framer-motion";
 import { getMediaList } from "@/lib/store";
 import { MEDIA_FOLDERS, formatBytes } from "@/lib/uploadLimits";
@@ -44,7 +45,7 @@ export default function MediaLibraryModal({ open, type, onClose, onSelect, multi
             onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Médiathèque">
             <div className="flex items-center justify-between p-5 border-b border-[rgba(13,110,187,0.08)]">
               <h3 className="text-lg font-bold text-gray-900">Choisir dans la médiathèque</h3>
-              <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl" aria-label="Fermer">✕</button>
+              <button onClick={onClose} className="text-gray-400 hover:text-gray-600 min-w-10 min-h-10 flex items-center justify-center rounded-lg hover:bg-gray-100" aria-label="Fermer"><Icon name="x" size={20} /></button>
             </div>
             <div className="p-5 flex flex-col sm:flex-row gap-3">
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher un fichier…" className={inputCls} />

@@ -1,4 +1,5 @@
 "use client";
+import Icon from "@/components/ui/Icon";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
@@ -44,7 +45,7 @@ export default function AcademySection() {
 						<ul className="mt-5 space-y-2.5">
 							{(c.perks || []).map((p) => (
 								<li key={p} className="flex items-start gap-3 text-white/95 text-sm">
-									<span className="mt-1 w-4 h-4 rounded-full bg-white/25 flex items-center justify-center text-[10px]">✓</span>
+									<span className="mt-1 w-4 h-4 rounded-full bg-white/25 flex items-center justify-center"><Icon name="check" size={10} strokeWidth={3} /></span>
 									{p}
 								</li>
 							))}

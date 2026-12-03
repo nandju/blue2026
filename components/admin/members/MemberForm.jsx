@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Icon from "@/components/ui/Icon";
 import { motion, AnimatePresence } from "framer-motion";
 import { createMember, updateMember, memberAccessAction } from "@/lib/store";
 import LastModified from "@/components/admin/LastModified";
@@ -73,7 +74,7 @@ export default function MemberForm({ member, existing, onClose, onSaved }) {
           <h3 className="text-lg font-bold text-gray-900">
             {editing || saved ? `Membre ${current?.identifier || ""}` : "Nouveau membre"}
           </h3>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl">✕</button>
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 min-w-10 min-h-10 flex items-center justify-center rounded-lg hover:bg-gray-100" aria-label="Fermer"><Icon name="x" size={20} /></button>
         </div>
         {current?.createdAt && <LastModified at={current.updatedAt} by={current.updatedBy} className="mb-4" />}
 
@@ -81,7 +82,7 @@ export default function MemberForm({ member, existing, onClose, onSaved }) {
         {eligible && (
           <div className="mb-4 flex items-center justify-between gap-3 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3">
             <p className="text-sm text-emerald-800">
-              ✓ 2 activités officielles + T-shirt : ce membre remplit la règle « membre actif ».
+              <Icon name="check" size={14} className="inline-block align-[-0.15em] mr-1" /> 2 activités officielles + T-shirt : ce membre remplit la règle « membre actif ».
             </p>
             <button onClick={() => set("status", "active")}
               className="shrink-0 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 transition-colors">
@@ -184,7 +185,7 @@ export default function MemberForm({ member, existing, onClose, onSaved }) {
             <div className="mt-3 flex flex-wrap gap-2">
               <button onClick={() => accessAction("regenerate")} disabled={saving}
                 className="px-4 py-2 rounded-lg bg-[#0D6EBB] text-white text-xs font-bold hover:bg-[#0DBD9F] transition-colors disabled:opacity-50">
-                {current.codeVersion > 0 ? "🔁 Régénérer le code" : "🔑 Générer le code"}
+                {current.codeVersion > 0 ? <><Icon name="refresh" size={13} className="inline-block align-[-0.15em] mr-1" /> Régénérer le code</> : <><Icon name="key" size={13} className="inline-block align-[-0.15em] mr-1" /> Générer le code</>}
               </button>
               {current.accessDisabled ? (
                 <button onClick={() => accessAction("enable")} disabled={saving}
@@ -212,7 +213,7 @@ export default function MemberForm({ member, existing, onClose, onSaved }) {
                     <p className="mt-1 text-sm text-gray-700 whitespace-pre-wrap">{grant.accessMessage}</p>
                     <button onClick={() => copy(grant.accessMessage)}
                       className="mt-2 w-full rounded-lg bg-[#25D366]/15 text-[#128C4B] px-4 py-2 text-xs font-bold hover:bg-[#25D366]/25 transition-colors">
-                      📋 Copier le message WhatsApp
+                      <Icon name="copy" size={14} className="inline-block align-[-0.15em] mr-1" /> Copier le message WhatsApp
                     </button>
                   </div>
                 </motion.div>

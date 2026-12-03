@@ -1,12 +1,13 @@
 "use client";
 import { parseVideoUrl } from "@/lib/uploadLimits";
+import Icon from "@/components/ui/Icon";
 
 /** Aperçu d'un média (image, vidéo fichier ou YouTube/Vimeo, PDF). */
 export default function MediaPreview({ type, url, alt = "", className = "", onImageLoad, compact = false }) {
   if (!url) {
     return (
       <div className={`flex items-center justify-center bg-[#f7faff] text-gray-300 text-3xl ${className}`}>
-        {type === "video" ? "🎬" : type === "pdf" ? "📄" : "🖼️"}
+        <Icon name={type === "video" ? "clapperboard" : type === "pdf" ? "file-text" : "image"} size={30} />
       </div>
     );
   }
@@ -23,7 +24,7 @@ export default function MediaPreview({ type, url, alt = "", className = "", onIm
     if (external) {
       return compact ? (
         <div className={`flex flex-col items-center justify-center bg-[#062E52] text-white text-xs gap-1 ${className}`}>
-          <span className="text-2xl">▶</span>
+          <Icon name="play" size={22} />
           {external.provider === "youtube" ? "YouTube" : "Vimeo"}
         </div>
       ) : (
@@ -37,7 +38,7 @@ export default function MediaPreview({ type, url, alt = "", className = "", onIm
   return (
     <a href={url} target="_blank" rel="noopener noreferrer"
       className={`flex flex-col items-center justify-center bg-[#f7faff] text-[#0D6EBB] text-xs gap-1 hover:bg-[rgba(13,110,187,0.08)] ${className}`}>
-      <span className="text-3xl">📄</span>
+      <Icon name="file-text" size={28} />
       <span className="truncate max-w-full px-2">{decodeURIComponent(url.split("/").pop() || "Document PDF")}</span>
     </a>
   );

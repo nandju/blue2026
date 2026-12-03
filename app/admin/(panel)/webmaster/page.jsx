@@ -8,6 +8,8 @@ import MediaPicker from "@/components/admin/MediaPicker";
 import { inputCls, labelCls, cardCls, btnPrimary, btnSecondary, btnGhost } from "@/components/admin/ui";
 import { FONT_OPTIONS, googleFontsUrl, fontById } from "@/lib/content/fonts";
 import { DEFAULT_COLORS, isValidHex, whiteTextReadable, paletteFrom } from "@/lib/colors";
+import Icon from "@/components/ui/Icon";
+import BrandLogo from "@/components/BrandLogo";
 
 const SOCIAL_FIELDS = [
 	{ key: "facebook", label: "Facebook" },
@@ -39,7 +41,7 @@ function DepartmentsEditor() {
 		setMessage(null);
 		try {
 			apply(await saveDepartmentsSetting(value));
-			setMessage({ type: "ok", text: value === null ? "✓ Liste par défaut rétablie" : "✓ Liste enregistrée" });
+			setMessage({ type: "ok", text: value === null ? "Liste par défaut rétablie" : "Liste enregistrée" });
 		} catch (e) {
 			setMessage({ type: "error", text: e.message });
 		} finally {
@@ -75,7 +77,7 @@ function DepartmentsEditor() {
 						<MoveButtons index={i} length={list.length} onMove={(from, to) => setList(moveItem(list, from, to))} label={d} />
 						<input value={d} onChange={(e) => setList(list.map((x, idx) => (idx === i ? e.target.value : x)))} className={inputCls} maxLength={60} aria-label={`Département ${i + 1}`} />
 						<button type="button" onClick={() => setList(list.filter((_, idx) => idx !== i))} disabled={list.length <= 1}
-							className="text-red-400 hover:text-red-600 text-sm px-2 py-1 rounded-lg hover:bg-red-50 disabled:opacity-30" aria-label={`Retirer ${d}`}>✕</button>
+							className="text-red-400 hover:text-red-600 text-sm px-2 py-1 rounded-lg hover:bg-red-50 disabled:opacity-30" aria-label={`Retirer ${d}`}><Icon name="x" size={15} /></button>
 					</li>
 				))}
 				<li className="flex items-center gap-3 pl-10 text-sm text-gray-400 italic">Autre (champ libre)</li>
@@ -106,7 +108,7 @@ function SettingCard({ title, description, entry, onReset, saving, children, sho
 				</div>
 				{showReset && entry && !entry.isDefault && (
 					<button type="button" className={btnGhost} disabled={saving} onClick={onReset}>
-						↺ Rétablir par défaut
+						<Icon name="rotate-ccw" size={14} className="inline-block align-[-0.15em] mr-1" /> Rétablir par défaut
 					</button>
 				)}
 			</div>
@@ -151,7 +153,7 @@ function SettingsEditor({ settingKey, entry, onSaved, children, onLocalChange })
 		setMessage(null);
 		try {
 			onSaved(settingKey, await saveSiteSetting(settingKey, val));
-			setMessage({ type: "ok", text: val === null ? "✓ Réglages par défaut rétablis" : "✓ Réglages enregistrés" });
+			setMessage({ type: "ok", text: val === null ? "Réglages par défaut rétablis" : "Réglages enregistrés" });
 		} catch (e) {
 			setMessage({ type: "error", text: e.message });
 		} finally {
@@ -189,12 +191,117 @@ function IdentityEditor({ entry, onSaved }) {
 					<MediaPicker type="image" label="Logo (navbar, pied de page, JSON-LD)"
 						value={value.logo === entry.defaultValue.logo ? null : value.logo} defaultValue={entry.defaultValue.logo}
 						folder="identite" onChange={(v) => set({ ...value, logo: v ?? entry.defaultValue.logo })} previewClassName="w-32 h-32 mx-auto" />
+					<p className="text-xs text-gray-500 -mt-2">Idéal : PNG transparent ou SVG, carré, 512 × 512 px minimum.</p>
+					<LogoFraming value={value} set={set} defaults={entry.defaultValue} />
 					<MediaPicker type="image" label="Favicon (icône de l'onglet navigateur)"
 						value={value.favicon === entry.defaultValue.favicon ? null : value.favicon} defaultValue={entry.defaultValue.favicon}
 						folder="identite" onChange={(v) => set({ ...value, favicon: v ?? entry.defaultValue.favicon })} previewClassName="w-16 h-16 mx-auto" />
 				</div>
 			)}
 		</SettingsEditor>
+	);
+}
+
+// ─── Cadrage du logo (zoom, recadrage, forme, fond) + aperçu tailles réelles ─
+
+const SHAPE_OPTIONS = [
+	{ value: "circle", label: "Cercle" },
+	{ value: "rounded", label: "Carré arrondi" },
+	{ value: "none", label: "Sans forme" },
+];
+
+function LogoFraming({ value, set, defaults }) {
+	const d = defaults || {};
+	const framing = {
+		shape: value.logoShape ?? d.logoShape ?? "circle",
+		zoom: value.logoZoom ?? d.logoZoom ?? 1,
+		x: value.logoX ?? d.logoX ?? 0,
+		y: value.logoY ?? d.logoY ?? 0,
+		bg: value.logoBg ?? d.logoBg ?? "",
+	};
+	const patch = (p) => set({ ...value, ...p });
+	const reset = () =>
+		set({
+			...value,
+			logoShape: d.logoShape ?? "circle",
+			logoZoom: d.logoZoom ?? 1,
+			logoX: d.logoX ?? 0,
+			logoY: d.logoY ?? 0,
+			logoBg: d.logoBg ?? "",
+		});
+
+	return (
+		<div className="rounded-xl border border-[rgba(13,110,187,0.15)] bg-[#f7faff] p-4 space-y-4">
+			<div className="flex items-center justify-between">
+				<p className="text-sm font-semibold text-gray-800">Cadrage du logo</p>
+				<button type="button" onClick={reset} className={btnGhost}>
+					<Icon name="rotate-ccw" size={14} /> Rétablir par défaut
+				</button>
+			</div>
+
+			<div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+				<div>
+					<label className={labelCls}>Zoom : {Math.round(framing.zoom * 100)} %</label>
+					<input type="range" min="80" max="150" step="1" value={Math.round(framing.zoom * 100)}
+						onChange={(e) => patch({ logoZoom: Number(e.target.value) / 100 })} className="w-full accent-[#0D6EBB]" />
+				</div>
+				<div>
+					<label className={labelCls}>Forme</label>
+					<div className="flex gap-1.5">
+						{SHAPE_OPTIONS.map((o) => (
+							<button key={o.value} type="button" onClick={() => patch({ logoShape: o.value })}
+								className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+									framing.shape === o.value ? "bg-[#0D6EBB] text-white" : "bg-white text-gray-600 border border-[rgba(13,110,187,0.2)] hover:bg-gray-50"
+								}`}>
+								{o.label}
+							</button>
+						))}
+					</div>
+				</div>
+				<div>
+					<label className={labelCls}>Décalage horizontal : {framing.x} %</label>
+					<input type="range" min="-50" max="50" step="1" value={framing.x}
+						onChange={(e) => patch({ logoX: Number(e.target.value) })} className="w-full accent-[#0D6EBB]" />
+				</div>
+				<div>
+					<label className={labelCls}>Décalage vertical : {framing.y} %</label>
+					<input type="range" min="-50" max="50" step="1" value={framing.y}
+						onChange={(e) => patch({ logoY: Number(e.target.value) })} className="w-full accent-[#0D6EBB]" />
+				</div>
+				<div>
+					<label className={labelCls}>Couleur de fond</label>
+					<div className="flex items-center gap-2">
+						<input type="color" value={framing.bg || "#0D6EBB"} onChange={(e) => patch({ logoBg: e.target.value })}
+							className="w-9 h-9 rounded-lg border border-[rgba(13,110,187,0.2)] cursor-pointer bg-white" />
+						<span className="text-xs text-gray-500">{framing.bg || "Couleur principale"}</span>
+						{framing.bg && (
+							<button type="button" onClick={() => patch({ logoBg: "" })} className="text-xs text-[#0D6EBB] hover:underline">
+								couleur principale
+							</button>
+						)}
+					</div>
+				</div>
+			</div>
+
+			{/* Aperçu aux tailles réelles */}
+			<div>
+				<p className={labelCls}>Aperçu en direct</p>
+				<div className="flex items-end gap-6 flex-wrap bg-white rounded-lg border border-[rgba(13,110,187,0.1)] p-4">
+					{[
+						{ label: "Navbar", size: 40 },
+						{ label: "Pied de page", size: 44 },
+						{ label: "Popup MR BLUE", size: 40 },
+						{ label: "Sidebar admin", size: 36 },
+						{ label: "Favicon", size: 16 },
+					].map((p) => (
+						<div key={p.label} className="flex flex-col items-center gap-1.5">
+							<BrandLogo src={value.logo} size={p.size} shape={framing.shape} zoom={framing.zoom} x={framing.x} y={framing.y} bg={framing.bg} />
+							<span className="text-[10px] text-gray-400">{p.label}</span>
+						</div>
+					))}
+				</div>
+			</div>
+		</div>
 	);
 }
 
@@ -212,7 +319,7 @@ function ContactEditor({ entry, onSaved }) {
 								<input value={p} onChange={(e) => set({ ...value, phones: value.phones.map((x, j) => (j === i ? e.target.value : x)) })}
 									maxLength={30} className={inputCls} aria-label={`Téléphone ${i + 1}`} />
 								<button type="button" onClick={() => set({ ...value, phones: value.phones.filter((_, j) => j !== i) })}
-									className="text-red-400 hover:text-red-600 px-2" aria-label={`Retirer le téléphone ${i + 1}`}>✕</button>
+									className="text-red-400 hover:text-red-600 px-2" aria-label={`Retirer le téléphone ${i + 1}`}><Icon name="x" size={15} /></button>
 							</div>
 						))}
 						<button type="button" className={btnGhost} onClick={() => set({ ...value, phones: [...(value.phones || []), ""] })}>+ Ajouter un téléphone</button>
@@ -325,7 +432,7 @@ function ColorsEditor({ entry, onSaved }) {
 											maxLength={7} className={inputCls} aria-label={`${f.label} — code hexadécimal`} />
 									</div>
 									<p className={`text-[11px] mt-1.5 ${ok ? (readable ? "text-gray-400" : "text-amber-600") : "text-red-500"}`}>
-										{!ok ? "Code hexadécimal invalide (#RRGGBB)" : readable ? "Texte blanc lisible ✓" : "⚠ Texte blanc peu lisible sur cette couleur"}
+										{!ok ? "Code hexadécimal invalide (#RRGGBB)" : readable ? "Texte blanc lisible" : "Texte blanc peu lisible sur cette couleur"}
 									</p>
 								</div>
 							);
@@ -349,7 +456,7 @@ function ColorsEditor({ entry, onSaved }) {
 					})()}
 					<button type="button" className={btnGhost} disabled={saving}
 						onClick={() => confirm("Rétablir les couleurs BLUE d'origine ?") && set({ ...DEFAULT_COLORS })}>
-						↺ Rétablir les couleurs BLUE
+						<Icon name="rotate-ccw" size={14} className="inline-block align-[-0.15em] mr-1" /> Rétablir les couleurs BLUE
 					</button>
 				</div>
 			)}

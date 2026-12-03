@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Icon from "@/components/ui/Icon";
 import { motion, AnimatePresence } from "framer-motion";
 import { getMediaList, deleteMedia, getMediaUsages } from "@/lib/store";
 import { uploadMedia } from "@/lib/client/mediaUpload";
@@ -51,7 +52,7 @@ function UploadPanel({ onUploaded }) {
         <select value={folder} onChange={(e) => setFolder(e.target.value)} className={`${inputCls} sm:w-48`} aria-label="Dossier">
           {MEDIA_FOLDERS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
         </select>
-        <button type="button" className={btnPrimary} disabled={!!state} onClick={() => inputRef.current?.click()}>⬆ Choisir des fichiers</button>
+        <button type="button" className={btnPrimary} disabled={!!state} onClick={() => inputRef.current?.click()}><Icon name="upload" size={15} className="inline-block align-[-0.15em] mr-1" /> Choisir des fichiers</button>
       </div>
       <p className="text-[11px] text-gray-400 mt-2">
         {rules.formats}, {formatBytes(rules.maxBytes)} max par fichier
@@ -146,7 +147,7 @@ export default function AdminMediaPage() {
         </div>
       ) : items?.length === 0 ? (
         <div className="bg-white rounded-2xl border border-[rgba(13,110,187,0.12)] text-center py-16">
-          <p className="text-4xl mb-3">🖼️</p>
+          <div className="flex justify-center mb-3 text-gray-300"><Icon name="image" size={40} /></div>
           <p className="text-gray-500">Aucun fichier pour ces filtres.</p>
         </div>
       ) : (
@@ -165,10 +166,10 @@ export default function AdminMediaPage() {
                 </p>
                 <div className="flex gap-1 mt-auto pt-2">
                   <button onClick={() => copyLink(item)} className="flex-1 text-xs text-[#0D6EBB] bg-[rgba(13,110,187,0.06)] hover:bg-[rgba(13,110,187,0.12)] rounded-lg py-1.5 transition-colors">
-                    {copied === item.id ? "✓ Copié" : "Copier le lien"}
+                    {copied === item.id ? "Copié" : "Copier le lien"}
                   </button>
                   <button onClick={() => askDelete(item)} className="text-xs text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg px-2 py-1.5 transition-colors" aria-label={`Supprimer ${item.originalName}`}>
-                    🗑
+                    <Icon name="trash-2" size={16} />
                   </button>
                 </div>
               </div>
@@ -183,7 +184,7 @@ export default function AdminMediaPage() {
             className="fixed inset-0 z-[80] bg-black/50 backdrop-blur-sm flex items-center justify-center px-4" onClick={() => setConfirmDelete(null)}>
             <motion.div initial={{ scale: 0.95 }} animate={{ scale: 1 }} exit={{ scale: 0.95 }} onClick={(e) => e.stopPropagation()}
               className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6" role="alertdialog" aria-modal="true">
-              <h3 className="text-lg font-bold text-gray-900">⚠️ Fichier utilisé sur le site</h3>
+              <h3 className="flex items-center gap-2 text-lg font-bold text-gray-900"><Icon name="alert-triangle" size={20} className="text-amber-500" /> Fichier utilisé sur le site</h3>
               <p className="text-sm text-gray-600 mt-2">
                 « {confirmDelete.item.originalName} » est utilisé dans :
               </p>

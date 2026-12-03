@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
+import Icon from "@/components/ui/Icon";
 import MoveButtons, { moveItem } from "@/components/admin/MoveButtons";
 import { inputCls, labelCls, btnGhost } from "@/components/admin/ui";
 import { getMrblueContext } from "@/lib/store";
@@ -22,7 +23,7 @@ function FaqItems({ items, onChange }) {
               placeholder="Réponse attendue de MR BLUE" className={`${inputCls} resize-y`} />
           </div>
           <button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))}
-            className="text-red-400 hover:text-red-600 text-sm px-1" aria-label="Supprimer">✕</button>
+            className="text-red-400 hover:text-red-600 text-sm px-1" aria-label="Supprimer"><Icon name="x" size={14} /></button>
         </div>
       ))}
       <button type="button" onClick={() => onChange([...items, { q: "", a: "" }])}
@@ -111,7 +112,7 @@ export default function KnowledgePanel({ form, setForm, defaults }) {
           </div>
           <button type="button" onClick={() => loadPreview(form)} disabled={previewing}
             className="text-sm text-[#0D6EBB] hover:text-[#0DBD9F] transition-colors disabled:opacity-50">
-            {previewing ? "Calcul…" : "↻ Actualiser"}
+            {previewing ? "Calcul…" : "Actualiser"}
           </button>
         </div>
         {previewErr && <p className="text-sm text-red-500 bg-red-50 rounded-xl px-4 py-2">{previewErr}</p>}

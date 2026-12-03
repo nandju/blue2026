@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Icon from "@/components/ui/Icon";
 import {
 	getAdminRecruitments, createRecruitment, updateRecruitment, deleteRecruitment,
 	duplicateRecruitment, closeRecruitment, reopenRecruitment,
@@ -119,7 +120,7 @@ export default function AdminRecruitmentPage() {
 				{view === "list" ? (
 					<button onClick={handleCreate} className={btnPrimary}>+ Nouveau recrutement</button>
 				) : (
-					<button onClick={() => setView("list")} className={btnSecondary}>← Retour à la liste</button>
+					<button onClick={() => setView("list")} className={btnSecondary} className="inline-flex items-center gap-1"><Icon name="arrow-left" size={14} /> Retour à la liste</button>
 				)}
 			</div>
 

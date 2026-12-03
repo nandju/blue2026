@@ -1,9 +1,8 @@
 "use client";
 import { motion } from "framer-motion";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-
+import Icon from "@/components/ui/Icon";
 import { useContent } from "@/components/SiteContentProvider";
-import { contentIcon } from "@/lib/content/icons";
+import { contentIconName } from "@/lib/content/icons";
 import SectionHeader from "@/components/SectionHeader";
 
 export default function AxesSection() {
@@ -28,7 +27,7 @@ export default function AxesSection() {
 							viewport={{ once: true, margin: "-60px" }}
 							transition={{ delay: (i % 3) * 0.1, duration: 0.5 }}>
 							<span className="inline-flex w-12 h-12 rounded-xl bg-[var(--color-primary)]/10 text-[var(--color-primary)] items-center justify-center text-xl group-hover:bg-[var(--color-primary)] group-hover:text-white transition-colors duration-300">
-								<FontAwesomeIcon icon={contentIcon(item.icon)} />
+								<Icon name={contentIconName(item.icon)} />
 							</span>
 							<h3 className="mt-5 text-lg font-bold text-[var(--color-dark)]">{item.title}</h3>
 							<p className="mt-2 text-sm text-gray-600 leading-relaxed">{item.text}</p>

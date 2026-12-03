@@ -5,8 +5,7 @@ import { motion } from "framer-motion";
 import NotFound from "@/app/not-found";
 import Image from "next/image";
 import BlurImage from "@/public/image/placeholder/blur.jpg";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faChevronLeft, faCalendarDays, faTags } from "@fortawesome/free-solid-svg-icons";
+import Icon from "@/components/ui/Icon";
 
 import { getProjectBySlug, getProjects } from "@/lib/store";
 import { PROJECT_CATEGORIES } from "@/lib/content/defaults";
@@ -84,7 +83,7 @@ export default function ProjectDetailPage(props) {
 					<Link
 						href="/projects"
 						className="inline-flex items-center gap-2 text-white/80 hover:text-white text-sm mb-6 transition-colors">
-						<FontAwesomeIcon icon={faChevronLeft} className="text-xs" />
+						<Icon name="chevron-left" size={14} />
 						Tous les projets
 					</Link>
 					<motion.h1
@@ -100,7 +99,7 @@ export default function ProjectDetailPage(props) {
 						animate={{ opacity: 1 }}
 						transition={{ delay: 0.3 }}>
 						<span className="inline-flex items-center gap-2">
-							<FontAwesomeIcon icon={faCalendarDays} className="text-[var(--color-secondary)]" />
+							<Icon name="calendar-days" size={16} className="text-[var(--color-secondary)]" />
 							{data.year}
 						</span>
 						{data.category?.map((c) => (
@@ -144,7 +143,7 @@ export default function ProjectDetailPage(props) {
 						<div className="flex flex-wrap gap-2">
 							{(data.tech || []).map((t) => (
 								<span key={t} className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-[var(--color-primary)]/8 text-[var(--color-primary)]">
-									<FontAwesomeIcon icon={faTags} className="text-[10px]" />
+									<Icon name="tags" size={11} />
 									{t}
 								</span>
 							))}
