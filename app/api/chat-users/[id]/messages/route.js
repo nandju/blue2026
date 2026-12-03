@@ -14,7 +14,12 @@ export const GET = apiHandler(async (req, { params }) => {
 
 export const POST = apiHandler(async (req, { params }) => {
   const { id } = await params;
-  const { userMessage, aiResponse } = await parseJson(req, chatMessageSchema);
+  const { sessionId, userMessage, aiResponse } = await parseJson(req, chatMessageSchema);
+  // Un visiteur ne peut écrire que sur sa propre session.
+  const user = await chat.getUser(id);
+  if (!user || user.sessionId !== sessionId) {
+    return NextResponse.json({ error: "Session invalide." }, { status: 403 });
+  }
   const message = await chat.addMessage(id, userMessage, aiResponse);
   return NextResponse.json(message, { status: 201 });
 });

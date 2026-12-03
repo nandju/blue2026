@@ -1,133 +1,124 @@
-# Alvalens Portfolio
+# BLUE — Site de l'ONG
 
-![visitor badge](https://visitor-badge.laobi.icu/badge?page_id=aleph-discord-bot.visitor-badge)
+Site web de l'ONG **BLUE** (Côte d'Ivoire) : vitrine, recrutement de bénévoles,
+bénévole du mois, formations en ligne (BLUE Academy) et assistant IA
+**MR BLUE**. Le site est piloté entièrement depuis un panneau d'administration,
+sans toucher au code.
 
-Personal portfolio website built with Next.js 15, featuring fullpage scrolling, Framer Motion animations, and Tailwind CSS. The site showcases projects from a JSON data source and includes Spotify integration, real-time chat, and structured SEO.
+## Technologie
 
-![JavaScript](https://img.shields.io/badge/javascript-%23323330.svg?style=for-the-badge&logo=javascript&logoColor=%23F7DF1E) ![Next JS](https://img.shields.io/badge/Next-black?style=for-the-badge&logo=next.js&logoColor=white) ![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white)
+- **Next.js 15** (App Router) + **React 19**, en JavaScript
+- **Tailwind CSS v4**, framer-motion, FontAwesome
+- **Données** : fichiers JSON locaux dans `data/` (mode « local ») ; branchement
+  Supabase préparé pour la phase 7
+- **IA** : Groq et/ou Google Gemini (clés gratuites)
+- Interface 100 % en français
 
-## Features
-
-- **Fullpage Scrolling** — Section-based navigation on the home page with sidebar active indicator
-- **Smooth Page Transitions** — Fade + scale animation between routes via Framer Motion
-- **Scroll Animations** — Staggered entrance animations on skills, experience, and project sections
-- **Dynamic Project Data** — Projects loaded from a JSON file with category filtering and detail pages
-- **Skeleton & Blur Loading** — Project images load with blur placeholder and skeleton overlay
-- **Spotify Widget** — Real-time "now playing" display on the About page
-- **Chat Widget** — Intelliticks integration with deferred loading for performance
-- **SEO** — Per-page metadata, OpenGraph tags, and JSON-LD Person structured data
-- **Responsive** — Scales smoothly across browser zoom levels (100%–150%)
-
-## Tech Stack
-
-- **Framework:** Next.js 15 (App Router)
-- **Styling:** Tailwind CSS
-- **Animations:** Framer Motion
-- **Scrolling:** @alvalens/react-fullpage-snap
-- **Fonts:** Poppins, Jost (self-hosted via next/font)
-- **Analytics:** Vercel Analytics
-- **Deployment:** Vercel
-
-## Getting Started
-
-### Prerequisites
-
-- [Node.js](https://nodejs.org/) 18+
-- [pnpm](https://pnpm.io/)
-
-### Installation
+## Installation
 
 ```bash
-git clone https://github.com/Alvalens/Alvalens-porto-2-nextJs.git
-cd Alvalens-porto-2-nextJs
 pnpm install
+cp .env.example .env.local   # puis remplir les valeurs
+pnpm dev                     # http://localhost:3000
 ```
 
-### Environment Variables
+| Commande | Rôle |
+| --- | --- |
+| `pnpm dev` | Serveur de développement |
+| `pnpm build` | Build de production (vérification principale) |
+| `pnpm start` | Lancer le build de production |
+| `pnpm hash:password` | Génère le mot de passe admin chiffré (`ADMIN_PASSWORD_HASH`) |
+| `pnpm seed:admin` | Crée le compte admin en base (mode Supabase, phase 7) |
 
-Copy `.env.example` to `.env.local` and fill in the values (see comments in that file for where each one comes from). Setup steps for the backend:
+`pnpm lint` ne fonctionne pas (ESLint 9 + configuration héritée) — le lint est
+ignoré au build ; on vérifie avec `pnpm build`.
 
-1. **Supabase** — create a free project at [supabase.com](https://supabase.com), open the SQL editor and run the contents of `supabase/migrations/0001_init.sql`. Copy the Project URL and the `service_role` key (Settings → API) into `NEXT_PUBLIC_SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY`.
-2. **Admin account** — set `ADMIN_SEED_EMAIL` / `ADMIN_SEED_PASSWORD` in `.env.local`, then run `npm run seed:admin` once. This creates (or updates) the admin login in Supabase; the two variables aren't needed afterwards.
-3. **MR BLUE (chatbot)** — create a free account at [console.groq.com](https://console.groq.com), go to API Keys → Create API Key, and put it in `GROQ_API_KEY`.
-4. **Spotify** *(optional, "now playing" widget on `/about`)* — see [leerob.io/blog/spotify-api-nextjs](https://leerob.io/blog/spotify-api-nextjs).
+## Mode local (par défaut)
 
-`AUTH_SECRET` (signs admin session cookies) is already generated for local dev in `.env.local`; generate a new one for production with:
-```
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
+Avec `DATA_DRIVER=local`, aucune base de données externe n'est requise :
 
-### Development
+- les contenus et réglages sont stockés en JSON dans `data/` (ignoré par git) ;
+- les fichiers téléversés (images, vidéos) vont dans `public/uploads/` ;
+- les pièces jointes de candidatures vont dans `data/recruitment-files/` et les
+  captures de paiement dans `data/payment-files/` (privés, jamais servis publiquement) ;
+- si `data/` est absent ou sur un disque en lecture seule (Vercel), le site
+  public s'affiche avec les **valeurs par défaut** (3 formations d'amorçage,
+  bénévole d'amorçage, textes par défaut) et les écritures admin renvoient
+  une erreur explicite.
 
-```bash
-pnpm dev
-```
+Pour repartir de zéro : supprimer le dossier `data/`.
 
-### Production Build
+## Variables d'environnement
 
-```bash
-pnpm build
-pnpm start
-```
+Copier `.env.example` vers `.env.local`. Toutes les variables :
 
-## Project Structure
+| Variable | Rôle | Obligatoire |
+| --- | --- | --- |
+| `DATA_DRIVER` | `local` (défaut) ou `supabase` (phase 7) | non |
+| `AUTH_SECRET` | Secret de signature des sessions admin (8 h). Générer : `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` | oui |
+| `ADMIN_EMAIL` | Email du compte admin (mode local) | oui |
+| `ADMIN_PASSWORD_HASH` | Hash bcrypt du mot de passe admin. **Piège** : dans `.env.local`, chaque `$` doit être échappé en `\$` ; `pnpm hash:password` affiche la ligne prête à coller. Sur Vercel, coller le hash brut. | oui |
+| `GROQ_API_KEY` | Clé Groq pour MR BLUE (gratuite : https://console.groq.com) | pour le chat |
+| `GEMINI_API_KEY` | Clé Google Gemini (gratuite : https://aistudio.google.com/apikey). `GOOGLE_GENERATIVE_AI_API_KEY` accepté en alias. | pour la génération IA |
+| `GEMINI_MODEL` | Modèle Gemini utilisé si le champ est vide dans les Réglages IA | non |
+| `GROQ_MODEL` | Idem pour Groq | non |
+| `NEXT_PUBLIC_SUPABASE_URL` | URL du projet Supabase | phase 7 |
+| `SUPABASE_SERVICE_ROLE_KEY` | Clé service_role — **jamais préfixée `NEXT_PUBLIC_`** | phase 7 |
+| `ADMIN_SEED_EMAIL` / `ADMIN_SEED_PASSWORD` | Utilisées une fois par `pnpm seed:admin` | phase 7 |
 
-```
-app/
-├── layout.jsx          # Root layout (Navbar, Chat, Analytics, JSON-LD)
-├── globals.css         # Global styles and Tailwind
-├── (root)/             # Home page with fullpage sections
-│   ├── layout.jsx      # FullPageProvider + Sidebar
-│   └── page.jsx        # Hero, About, Projects, Contact sections
-├── about/              # About page
-│   └── components/     # Skills, Experience, Education, Quote, Spotify
-├── projects/           # Projects listing with filtering
-│   ├── [slug]/         # Dynamic project detail pages
-│   └── archive/        # Full project archive
-components/             # Shared UI (Navbar, Sidebar, Footer, Button, etc.)
-json/data.json          # Project data source
-public/image/           # Static images
-```
+## Le panneau d'administration
 
-## Pages
+Connexion sur `/admin` avec `ADMIN_EMAIL` / mot de passe. Chaque section :
 
-### Home
+- **Tableau de bord** — chiffres clés (membres, recrutements, conversations, paiements en attente).
+- **Contenu** — tous les textes et images du site public, page par page ; chaque bloc a un bouton « Rétablir par défaut ».
+- **Médias** — bibliothèque de fichiers (téléverser, chercher, voir où un fichier est utilisé, supprimer).
+- **Bénévole du mois** — créer la fiche du bénévole mis à l'honneur, la publier et planifier la notification ; archivage automatique des anciennes.
+- **Recrutement** — formulaires de candidature (bénévolat, stage, partenariat…) : création, duplication, dates de visibilité/candidature, champs personnalisés, boutons-liens, pièces jointes ; suivi des candidatures (accepter, créer une fiche membre, exporter).
+- **Formations** — BLUE Academy : créer une formation à la main **ou depuis un PDF/DOCX généré par IA**, organiser modules/quiz/certificat, prix et seuil de réussite, publier ; suivi des inscriptions, demandes de certificats et **paiements Mobile Money** (valider/refuser).
+- **Membres** — annuaire : ajouter, importer un CSV, statuts (actif, en cours, inactif), codes d'accès à l'espace apprenant, rattacher à une formation.
+- **MR BLUE** — pilotage complet du chatbot (voir ci-dessous).
+- **Journal** — historique des connexions admin et de toutes les actions effectuées dans le panneau (qui a fait quoi, avant/après), exportable en CSV.
+- **Webmaster** — réglages techniques : coordonnées et réseaux sociaux affichés sur le site, couleurs, polices, départements, clés IA.
 
-Introduction with fullpage scroll sections — Hero, About preview, Projects preview, and Contact with social links. Includes a scroll indicator on first load.
+## MR BLUE
 
-### About
+Le chatbot visible en bas à droite du site se configure dans **Admin → MR BLUE** :
 
-Detailed bio, skills with category filtering, work experience timeline, education, and Spotify widget.
+- **Connaissances** — ce que MR BLUE sait de l'ONG, en blocs modifiables (organisation, mission, recrutement, Academy, FAQ…) : activer/désactiver un bloc, réordonner, « Rétablir par défaut » par bloc. Un aperçu montre le **contexte automatique** recalculé à chaque conversation (coordonnées webmaster, formations publiées et leur prix, recrutements ouverts, bénévole du mois publié) — il n'est jamais périmé.
+- **Réglages** — afficher/masquer la bulle (globalement ou par page), message d'accueil, questions de profil, suggestions de questions, fournisseur et modèle d'IA, température, message si l'IA est indisponible.
+- **Tester** — conversation de test avec les réglages en cours d'édition et un profil fictif, sans rien enregistrer dans les statistiques.
+- **Conversations** — historique des échanges réels : recherche, filtres de dates, statistiques, export CSV, suppression, « Créer une fiche membre » depuis un profil de visiteur.
 
-### Projects
+## Règles d'accès aux formations
 
-Filterable project grid (Web, AI/ML, Other). Each project links to a detail page with full description, tech stack, links, and image gallery.
+Chaque formation a un prix non-membre (`price_fcfa`) :
 
-### Contact
+- **0 FCFA** → gratuite pour tout le monde ;
+- **prix > 0** → gratuite pour les **membres actifs** connectés (code d'accès) ; les non-membres voient un écran de paiement avec 3 choix (payer par Mobile Money, devenir membre, contacter l'ONG) ;
+- le paiement est manuel : le visiteur déclare sa référence de transaction, l'admin valide dans **Formations → Paiements** et l'accès s'ouvre ;
+- après le quiz réussi (seuil configurable), un **certificat** est demandé puis validé par l'admin.
 
-Email and social links (GitHub, Instagram, LinkedIn, Discord).
+## Passage à Supabase (phase 7)
 
-## Customization
+Le schéma SQL est prêt dans `supabase/migrations/` (`0001` à `0011`, à jouer
+dans l'ordre dans l'éditeur SQL du projet). La couche `lib/data/` isole
+déjà tout accès aux données : la phase 7 consiste à implémenter le pilote
+`lib/data/supabase/` (squelette présent), à créer les buckets Storage
+(`uploads` public, `recruitment-files` et `payment-files` privés) puis à
+passer `DATA_DRIVER=supabase`. Inventaire détaillé dans
+`docs/PHASE-7-PREPARATION.md`.
 
-### Chat Widget
+## Sécurité (résumé)
 
-Update the Intelliticks script in `components/Chat.jsx` with your own widget code.
+- Toutes les écritures admin : session JWT + `logAdminAction` (journal).
+- Routes publiques : jamais de brouillon, de candidature, de bonne réponse
+  de quiz avant soumission, d'URL de bouton-lien, de code d'accès ni de
+  pièces jointes ; profils chat relus côté serveur depuis la session.
+- MR BLUE : 20 messages / 10 min par session et IP, 1 000 caractères max,
+  historique limité aux 20 derniers messages.
+- Candidatures et paiements : anti-spam par IP, fichiers stockés hors `public/`.
 
-### Project Data
+## Guide pour les administrateurs non-techniques
 
-Edit `json/data.json` to add or modify projects. See [CLAUDE.md](CLAUDE.md) for the data schema.
-
-## Contributing
-
-Contributions are welcome! If you find any issues or have suggestions, feel free to open an issue or submit a pull request.
-
-## Inspiration
-
-- [frans.my.id](https://www.frans.my.id/)
-- [kuon-yagi-portfolio](https://kuon-yagi-portfolio.netlify.app/)
-
-## License
-
-This project is licensed under the GPL-3.0 License — see the [LICENSE](LICENSE) file for details.
-
-Copyright (C) 2025 Alvalen Shafelbilyunazra
+Voir **`docs/GUIDE-ADMIN.md`**.

@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   getMembers, deleteMember, membersBulk, membersExportUrl, memberDraftFromSubmission,
+  memberDraftFromChat,
 } from "@/lib/store";
 import LastModified from "@/components/admin/LastModified";
 import { inputCls, btnPrimary } from "@/components/admin/ui";
@@ -30,16 +31,26 @@ export default function AdminMembersPage() {
   }, [filters, page]);
   useEffect(() => { load(); }, [load]);
 
-  // Pont « Convertir en membre » depuis une candidature acceptée (?from=sid).
+  // Pont « Convertir en membre » depuis une candidature acceptée (?from=sid)
+  // ou un profil MR BLUE (?chatUser=id).
   useEffect(() => {
-    const sid = new URLSearchParams(window.location.search).get("from");
-    if (!sid) return;
-    memberDraftFromSubmission(sid)
+    const params = new URLSearchParams(window.location.search);
+    const sid = params.get("from");
+    const chatUserId = params.get("chatUser");
+    const fetcher = sid
+      ? () => memberDraftFromSubmission(sid)
+      : chatUserId
+        ? () => memberDraftFromChat(chatUserId)
+        : null;
+    if (!fetcher) return;
+    fetcher()
       .then(({ draft, existing }) => {
         if (existing) {
           setLinkNotice(
-            `Le téléphone ${draft.phone} correspond déjà au membre ${existing.identifier} (${existing.firstName} ${existing.lastName}). ` +
-            "Vous pouvez lier la candidature en ouvrant sa fiche, ou modifier le téléphone dans le nouveau membre."
+            (draft.phone
+              ? `Le téléphone ${draft.phone} correspond déjà au membre ${existing.identifier} (${existing.firstName} ${existing.lastName}). `
+              : `Un membre ${existing.identifier} porte déjà ce nom (${existing.firstName} ${existing.lastName}). `) +
+            "Vérifiez qu'il ne s'agit pas d'un doublon avant d'enregistrer."
           );
           setModal({ type: "form", member: { ...draft, phone: draft.phone } , existing });
         } else {
@@ -48,6 +59,7 @@ export default function AdminMembersPage() {
         window.history.replaceState(null, "", "/admin/membres");
       })
       .catch((e) => setError(e.message));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const set = (k, v) => { setFilters((f) => ({ ...f, [k]: v })); setPage(1); };

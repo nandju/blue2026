@@ -2,8 +2,10 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { addChatUser, getChatUserBySession, addChatMessage } from "@/lib/store";
 import { useSiteSettings } from "@/components/SiteContentProvider";
+import { ONBOARDING_KEYS, pathMatches, fillTemplate } from "@/lib/mrblueModel";
 
 const SESSION_KEY = "mr_blue_session";
 
@@ -11,24 +13,23 @@ function genSession() {
   return `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 }
 
-const STEPS = [
-  { key: "lastName",   reply: (v) => `Merci ${v} ! Quel est votre prénom ?` },
-  { key: "firstName",  reply: ()  => "Quel est votre âge ?" },
-  { key: "age",        reply: ()  => "Dans quelle ville ou commune habitez-vous ?" },
-  { key: "location",   reply: ()  => "Quelle est votre profession ou fonction ?" },
-  { key: "job",        reply: ()  => "Êtes-vous déjà membre de BLUE ? (oui/non)" },
-  { key: "isMember",   reply: (v) => v.toLowerCase().includes("oui") ? "Super ! En tant que membre, je peux vous aider avec des informations spécifiques. Quelle est votre motivation pour discuter avec moi aujourd'hui ?" : "Pas de souci ! Vous découvrirez BLUE à travers notre conversation. Quelle est votre motivation pour nous rejoindre ou en savoir plus ?" },
-  { key: "motivation", reply: null },
-];
-
-const PLACEHOLDERS = [
-  "Votre nom de famille...",
-  "Votre prénom...",
-  "Votre âge...",
-  "Votre ville / commune...",
-  "Votre profession...",
-  "oui ou non...",
-  "Votre motivation...",
+// Textes de repli si les réglages ne sont pas encore chargés.
+const FALLBACK_QUESTIONS = {
+  lastName: { ask: "Quel est votre nom de famille ?", placeholder: "Votre nom de famille..." },
+  firstName: { ask: "Merci {reponse} ! Quel est votre prénom ?", placeholder: "Votre prénom..." },
+  age: { ask: "Quel est votre âge ?", placeholder: "Votre âge..." },
+  location: { ask: "Dans quelle ville ou commune habitez-vous ?", placeholder: "Votre ville / commune..." },
+  job: { ask: "Quelle est votre profession ou fonction ?", placeholder: "Votre profession..." },
+  isMember: { ask: "Êtes-vous déjà membre de BLUE ? (oui/non)", placeholder: "oui ou non..." },
+  motivation: { ask: "Quelle est votre motivation aujourd'hui ?", placeholder: "Votre motivation..." },
+};
+const FALLBACK_WELCOME =
+  "Bonjour 👋 et bienvenue chez BLUE.\n\nJe suis MR BLUE, votre assistant et bibliothèque vivante de BLUE.\n\nAvant de poursuivre, j'aimerais apprendre à vous connaître afin de mieux vous accompagner.";
+const FALLBACK_SUGGESTIONS = [
+  "Comment devenir bénévole ?",
+  "Quelles sont vos formations ?",
+  "Quels sont vos projets ?",
+  "Comment vous contacter ?",
 ];
 
 const formatText = (text) => {
@@ -64,18 +65,17 @@ const formatText = (text) => {
   ));
 };
 
-const SUGGESTIONS = [
-  "Comment devenir bénévole ?",
-  "Quelles sont vos formations ?",
-  "Quels sont vos projets ?",
-  "Comment vous contacter ?",
-];
-
 export default function MrBlueChat() {
+  const pathname = usePathname();
   const siteContact = useSiteSettings().contact || {};
+  const cfg = useSiteSettings().mrblue || {};
+  const questions = { ...FALLBACK_QUESTIONS, ...(cfg.questions || {}) };
+  const steps = ONBOARDING_KEYS.map((key) => ({ key, ...(questions[key] || {}) }));
+  const suggestions = (cfg.suggestions?.length ? cfg.suggestions : FALLBACK_SUGGESTIONS).slice(0, 10);
   const [isOpen,      setIsOpen]      = useState(false);
   const [messages,    setMessages]    = useState([]);
   const [step,        setStep]        = useState(0);
+
   const [onboardDone, setOnboardDone] = useState(false);
   const [userInfo,    setUserInfo]    = useState({ lastName: "", firstName: "", age: "", location: "", job: "", isMember: false, motivation: "" });
   const [localTyping, setLocalTyping] = useState(false);
@@ -121,21 +121,22 @@ export default function MrBlueChat() {
   useEffect(() => {
     if (!isOpen || initialized.current) return;
     initialized.current = true;
-    getChatUserBySession(sessionId).then((existing) => {
+    const start = async () => {
+      const existing = await getChatUserBySession(sessionId).catch(() => null);
       if (existing) {
         userIdRef.current = existing.id;
         setUserInfo({ lastName: existing.lastName, firstName: existing.firstName, age: existing.age, location: existing.location, job: existing.job, isMember: existing.isMember || false, motivation: existing.motivation });
         setOnboardDone(true);
-        const greeting = existing.isMember
-          ? `Bon retour ${existing.firstName} ! 👋\n\nJe suis MR BLUE, votre assistant officiel BLUE. Ravi de te revoir parmi nous !\nComment puis-je t'aider aujourd'hui ?`
-          : `Bon retour ${existing.firstName} ! 👋\n\nJe suis MR BLUE, votre assistant officiel BLUE.\nComment puis-je vous aider aujourd'hui ?`;
-        botDelay(greeting, 600);
+        await botDelay(
+          fillTemplate(cfg.welcomeBack || "Bon retour {prénom} ! 👋\n\nJe suis MR BLUE, votre assistant officiel BLUE.\nComment puis-je vous aider aujourd'hui ?", existing),
+          600
+        );
       } else {
-        botDelay("Bonjour 👋 et bienvenue chez BLUE.\n\nJe suis MR BLUE, votre assistant et bibliothèque vivante de BLUE.\n\nAvant de poursuivre, j'aimerais apprendre à vous connaître afin de mieux vous accompagner.\n\nQuel est votre nom de famille ?", 600);
+        await botDelay(cfg.welcome || FALLBACK_WELCOME, 600);
+        await botDelay(steps[0]?.ask || FALLBACK_QUESTIONS.lastName.ask, 400);
       }
-    }).catch(() => {
-      botDelay("Bonjour 👋 et bienvenue chez BLUE.\n\nJe suis MR BLUE, votre assistant et bibliothèque vivante de BLUE.\n\nAvant de poursuivre, j'aimerais apprendre à vous connaître afin de mieux vous accompagner.\n\nQuel est votre nom de famille ?", 600);
-    });
+    };
+    start();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
@@ -144,7 +145,7 @@ export default function MrBlueChat() {
   }, [isOpen]);
 
   const handleOnboarding = async (val, info) => {
-    const s = STEPS[step];
+    const s = steps[step];
     let processedVal = val;
     if (s.key === "isMember") {
       processedVal = val.toLowerCase().includes("oui") ? true : false;
@@ -152,17 +153,18 @@ export default function MrBlueChat() {
     const newInfo = { ...info, [s.key]: processedVal };
     setUserInfo(newInfo);
 
-    if (step < STEPS.length - 1) {
+    if (step < steps.length - 1) {
       setStep((n) => n + 1);
-      await botDelay(s.reply(val));
+      const next = steps[step + 1];
+      await botDelay(fillTemplate(next?.ask || "", { answer: val, firstName: newInfo.firstName }));
     } else {
       setStep((n) => n + 1);
       const uid2 = await addChatUser({ ...newInfo, sessionId }).catch(() => null);
-      userIdRef.current = uid2;
-      const memberMsg = newInfo.isMember 
-        ? "Bienvenue parmi nous ! En tant que membre, je suis là pour vous accompagner avec toutes les informations dont vous avez besoin."
-        : "Je suis ravi de vous accueillir ! Je vous guiderai pour rejoindre BLUE et découvrir nos actions.";
-      await botDelay(`Merci beaucoup ${newInfo.firstName} ! 🙏\n\n${memberMsg}\n\nJe suis maintenant prêt à répondre à toutes vos questions sur BLUE, nos programmes, nos formations ou comment nous rejoindre.\n\nComment puis-je vous aider aujourd'hui ?`, 1000);
+      userIdRef.current = uid2?.id || uid2;
+      const thanks = newInfo.isMember
+        ? cfg.thanksMember || "Merci beaucoup {prénom} ! 🙏\n\nBienvenue parmi nous !\n\nComment puis-je vous aider aujourd'hui ?"
+        : cfg.thanksVisitor || "Merci beaucoup {prénom} ! 🙏\n\nJe suis ravi de vous accueillir !\n\nComment puis-je vous aider aujourd'hui ?";
+      await botDelay(fillTemplate(thanks, newInfo), 1000);
       if (!newInfo.isMember) {
         setTimeout(() => {
           setMessages((p) => [...p, { id: uid(), role: "assistant", content: "Toutes nos candidatures passent par la page Recrutement :", time: new Date(), recruitLink: true }]);
@@ -184,7 +186,7 @@ export default function MrBlueChat() {
       const resp = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: aiConvRef.current, userInfo: info }),
+        body: JSON.stringify({ messages: aiConvRef.current, sessionId }),
         signal: abortRef.current.signal,
       });
       if (!resp.ok) throw new Error("API error");
@@ -202,7 +204,7 @@ export default function MrBlueChat() {
 
       setMessages((p) => p.map((m) => m.id === msgId ? { ...m, streaming: false } : m));
       aiConvRef.current = [...aiConvRef.current, { role: "assistant", content: aiText }];
-      if (userIdRef.current) addChatMessage(userIdRef.current, userMessage, aiText).catch(() => {});
+      if (userIdRef.current) addChatMessage(userIdRef.current, userMessage, aiText, sessionId).catch(() => {});
 
     } catch (e) {
       if (e.name !== "AbortError") {
@@ -210,7 +212,9 @@ export default function MrBlueChat() {
           siteContact.email ? `📧 ${siteContact.email}` : null,
           siteContact.phones?.[0] ? `📞 ${siteContact.phones[0]}` : null,
         ].filter(Boolean).join("\n");
-        setMessages((p) => p.map((m) => m.id === msgId ? { ...m, content: `Désolé, je rencontre un problème technique.${contactLines ? `\nContactez-nous directement :\n${contactLines}` : ""}`, streaming: false } : m));
+        const fallback = cfg.unavailableMessage
+          || `Désolé, je rencontre un problème technique.${contactLines ? `\nContactez-nous directement :\n${contactLines}` : ""}`;
+        setMessages((p) => p.map((m) => m.id === msgId ? { ...m, content: fallback, streaming: false } : m));
       }
     } finally {
       setIsStreaming(false);
@@ -237,16 +241,19 @@ export default function MrBlueChat() {
 
   const placeholder = onboardDone
     ? "Posez votre question à MR BLUE..."
-    : PLACEHOLDERS[Math.min(step, PLACEHOLDERS.length - 1)];
+    : (steps[Math.min(step, steps.length - 1)]?.placeholder || "Votre réponse...");
 
   const showDots = localTyping || (isStreaming && messages.length > 0 && messages[messages.length - 1]?.role === "user");
-  const showSuggestions = onboardDone && !localTyping && !isStreaming && messages.length > 0 && messages[messages.length - 1]?.role === "assistant" && aiConvRef.current.length === 0;
+  const showSuggestions = onboardDone && !localTyping && !isStreaming && suggestions.length > 0 && messages.length > 0 && messages[messages.length - 1]?.role === "assistant" && aiConvRef.current.length === 0;
 
   const sendSuggestion = (text) => {
     if (localTyping || isStreaming) return;
     pushMsg("user", text);
     streamAI(text, { ...userInfo });
   };
+
+  // Bulle masquée : interrupteur global ou page exclue par les réglages.
+  if (cfg.bubbleEnabled === false || pathMatches(cfg.hiddenPaths, pathname)) return null;
 
   return (
     <>
@@ -319,7 +326,7 @@ export default function MrBlueChat() {
                 <motion.div
                   className="h-full bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-secondary)]"
                   initial={{ width: 0 }}
-                  animate={{ width: `${(step / STEPS.length) * 100}%` }}
+                  animate={{ width: `${(step / steps.length) * 100}%` }}
                   transition={{ type: "spring", stiffness: 120, damping: 20 }}
                 />
               </div>
@@ -362,7 +369,7 @@ export default function MrBlueChat() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="flex flex-wrap gap-2 pt-1">
-                  {SUGGESTIONS.map((s, i) => (
+                  {suggestions.map((s, i) => (
                     <motion.button
                       key={s}
                       initial={{ opacity: 0, scale: 0.9 }}

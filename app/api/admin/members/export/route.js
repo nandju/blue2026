@@ -6,14 +6,7 @@ import { memberFiltersSchema, searchParamsToObject } from "@/lib/validation";
 import { logAdminAction } from "@/lib/adminLog.server";
 import { ACTIONS, MODULES } from "@/lib/adminLogConstants";
 import { MEMBER_STATUSES, MEMBER_ORIGINS, MEMBER_KINDS } from "@/lib/memberModel";
-
-// Export CSV des membres (BOM UTF-8 + séparateur « ; » pour Excel).
-const csvCell = (v) => {
-	let s = typeof v === "object" && v !== null ? JSON.stringify(v) : String(v ?? "");
-	if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-	return `"${s.replace(/"/g, '""')}"`;
-};
-const toCsv = (header, rows) => "﻿" + [header, ...rows].map((r) => r.map(csvCell).join(";")).join("\r\n");
+import { toCsv } from "@/lib/csv";
 
 export const GET = apiHandler(async (req) => {
 	const unauthorized = await requireAdmin();

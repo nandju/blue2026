@@ -16,6 +16,14 @@ const SETTING_LABELS = {
   socials: "Réseaux sociaux",
   fonts: "Typographie",
   colors: "Couleurs",
+  payments: "Paiements Mobile Money",
+  ai: "Réglages IA (génération)",
+  mrblue: "MR BLUE",
+};
+
+// Module du journal selon le réglage modifié.
+const SETTING_MODULES = {
+  mrblue: MODULES.MR_BLUE,
 };
 
 const mergedValue = (key, entry) =>
@@ -65,7 +73,7 @@ export const PUT = apiHandler(async (req) => {
   const labels = Object.fromEntries(Object.keys(afterMerged).map((k) => [k, k]));
   await logAdminAction({
     action: clean === null ? ACTIONS.RESET : ACTIONS.UPDATE,
-    module: MODULES.WEBMASTER,
+    module: SETTING_MODULES[key] || MODULES.WEBMASTER,
     target: SETTING_LABELS[key] || key,
     changes: diffFields(beforeMerged, afterMerged, labels),
   });
