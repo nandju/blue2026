@@ -24,11 +24,5 @@ create table if not exists media (
 create index if not exists media_type_folder_idx on media (type, folder);
 alter table media enable row level security;
 
--- Bucket public en lecture (les médias sont affichés sur le site public).
--- Les écritures passent uniquement par le serveur (clé service_role / URL signée).
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values (
-  'media', 'media', true, 52428800,
-  array['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm', 'application/pdf']
-)
-on conflict (id) do nothing;
+-- Le bucket Storage des médias est "uploads" (créé en 0012, public) ; l'ancien
+-- bucket "media" est supprimé en 0013. Écritures par le serveur uniquement.

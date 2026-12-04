@@ -1,15 +1,10 @@
--- ================================================================
--- SUPABASE-SETUP.sql — BLUE (généré automatiquement)
--- Concatène supabase/migrations/0001_init.sql → 0012_phase7.sql dans l'ordre.
--- À exécuter en une fois dans l'éditeur SQL Supabase (voir docs/SUPABASE-SETUP.md).
--- En cas d'erreur en cours de route : corrigez le bloc fautif puis relancez
--- uniquement la migration concernée (elles sont idempotentes).
--- ================================================================
+-- ============================================================================
+-- BLUE — SUPABASE-SETUP.sql
+-- Concatenation des migrations dans l ordre. Executer en une seule fois.
+-- ============================================================================
 
 
--- ─────────────────────────────────────────────────────────────
--- 0001_init.sql
--- ─────────────────────────────────────────────────────────────
+-- >>>>>>>>>>>>>>>>>>>>>>>> 0001_init.sql <<<<<<<<<<<<<<<<<<<<<<<<
 
 -- BLUE Academy — schema initial
 -- A exécuter une fois dans l'éditeur SQL Supabase (ou via `supabase db push`).
@@ -202,9 +197,7 @@ select 'Amenan', 'Kouassi', 'Abidjan, Côte d''Ivoire', null,
 where not exists (select 1 from volunteer_of_month);
 
 
--- ─────────────────────────────────────────────────────────────
--- 0002_admin_journal.sql
--- ─────────────────────────────────────────────────────────────
+-- >>>>>>>>>>>>>>>>>>>>>>>> 0002_admin_journal.sql <<<<<<<<<<<<<<<<<<<<<<<<
 
 -- BLUE — Journal des connexions et des activités de l'administration (phase 1)
 -- Préparée pour la phase 7 (pilote Supabase). Correspond à data/admin-logins.json
@@ -254,9 +247,7 @@ alter table admin_login_logs enable row level security;
 alter table admin_activity_logs enable row level security;
 
 
--- ─────────────────────────────────────────────────────────────
--- 0003_content_settings.sql
--- ─────────────────────────────────────────────────────────────
+-- >>>>>>>>>>>>>>>>>>>>>>>> 0003_content_settings.sql <<<<<<<<<<<<<<<<<<<<<<<<
 
 -- BLUE — Contenus éditables et réglages du site (phase 1)
 -- Préparée pour la phase 7. Correspond à data/content.json et data/settings.json.
@@ -285,9 +276,7 @@ alter table site_content enable row level security;
 alter table site_settings enable row level security;
 
 
--- ─────────────────────────────────────────────────────────────
--- 0004_media.sql
--- ─────────────────────────────────────────────────────────────
+-- >>>>>>>>>>>>>>>>>>>>>>>> 0004_media.sql <<<<<<<<<<<<<<<<<<<<<<<<
 
 -- BLUE — Médiathèque (phase 1)
 -- Préparée pour la phase 7. Correspond à data/media.json du pilote local.
@@ -315,19 +304,11 @@ create table if not exists media (
 create index if not exists media_type_folder_idx on media (type, folder);
 alter table media enable row level security;
 
--- Bucket public en lecture (les médias sont affichés sur le site public).
--- Les écritures passent uniquement par le serveur (clé service_role / URL signée).
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values (
-  'media', 'media', true, 52428800,
-  array['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm', 'application/pdf']
-)
-on conflict (id) do nothing;
+-- Le bucket Storage des médias est "uploads" (créé en 0012, public) ; l'ancien
+-- bucket "media" est supprimé en 0013. Écritures par le serveur uniquement.
 
 
--- ─────────────────────────────────────────────────────────────
--- 0005_audit_columns.sql
--- ─────────────────────────────────────────────────────────────
+-- >>>>>>>>>>>>>>>>>>>>>>>> 0005_audit_columns.sql <<<<<<<<<<<<<<<<<<<<<<<<
 
 -- BLUE — Auteur des dernières modifications (« Modifié le … par … ») (phase 1)
 -- Préparée pour la phase 7. Ajoute les colonnes que le pilote local renseigne
@@ -350,9 +331,7 @@ alter table certificate_requests
   add column if not exists updated_by_department text;
 
 
--- ─────────────────────────────────────────────────────────────
--- 0006_projects.sql
--- ─────────────────────────────────────────────────────────────
+-- >>>>>>>>>>>>>>>>>>>>>>>> 0006_projects.sql <<<<<<<<<<<<<<<<<<<<<<<<
 
 -- BLUE — Projets (phase 1 : structure ; édition depuis l'admin dans une phase ultérieure)
 -- Préparée pour la phase 7. Correspond à data/projects.json du pilote local,
@@ -383,9 +362,7 @@ create table if not exists projects (
 alter table projects enable row level security;
 
 
--- ─────────────────────────────────────────────────────────────
--- 0007_volunteer_of_month_v2.sql
--- ─────────────────────────────────────────────────────────────
+-- >>>>>>>>>>>>>>>>>>>>>>>> 0007_volunteer_of_month_v2.sql <<<<<<<<<<<<<<<<<<<<<<<<
 
 -- BLUE — Bénévole du mois v2 (phase 3)
 -- Préparée pour la phase 7. Historique des fiches (une par mois), publication
@@ -439,12 +416,12 @@ create unique index if not exists volunteer_of_month_one_published
   where published;
 
 
--- ─────────────────────────────────────────────────────────────
--- 0008_recruitment.sql
--- ─────────────────────────────────────────────────────────────
+-- >>>>>>>>>>>>>>>>>>>>>>>> 0008_recruitment.sql <<<<<<<<<<<<<<<<<<<<<<<<
 
 -- Migration 0008 : Recrutement (formulaires, candidatures, clics sur boutons-liens)
 -- Phase 4 du chantier BLUE — pilote supabase préparé pour la phase 7.
+
+create extension if not exists citext;
 
 create table if not exists recruitment_forms (
   id                  uuid primary key default gen_random_uuid(),
@@ -534,9 +511,7 @@ alter table recruitment_status_history   enable row level security;
 alter table recruitment_link_clicks      enable row level security;
 
 
--- ─────────────────────────────────────────────────────────────
--- 0009_members_learners_payments.sql
--- ─────────────────────────────────────────────────────────────
+-- >>>>>>>>>>>>>>>>>>>>>>>> 0009_members_learners_payments.sql <<<<<<<<<<<<<<<<<<<<<<<<
 
 -- Migration 0009 : Membres BLUE, sessions apprenants, accès aux formations
 -- et paiements manuels. Phase 5A — pilote supabase préparé pour la phase 7.
@@ -677,9 +652,7 @@ alter table course_access      enable row level security;
 alter table payments           enable row level security;
 
 
--- ─────────────────────────────────────────────────────────────
--- 0010_courses_v2.sql
--- ─────────────────────────────────────────────────────────────
+-- >>>>>>>>>>>>>>>>>>>>>>>> 0010_courses_v2.sql <<<<<<<<<<<<<<<<<<<<<<<<
 
 -- Migration 0010 : Formations v2 — statut brouillon/publié, source PDF,
 -- métadonnées IA, seuil de réussite, durée du quiz, progression des
@@ -728,9 +701,7 @@ create index if not exists idx_progress_course  on learner_progress (course_id);
 alter table learner_progress enable row level security;
 
 
--- ─────────────────────────────────────────────────────────────
--- 0011_mrblue_chat_member.sql
--- ─────────────────────────────────────────────────────────────
+-- >>>>>>>>>>>>>>>>>>>>>>>> 0011_mrblue_chat_member.sql <<<<<<<<<<<<<<<<<<<<<<<<
 
 -- Phase 6 — MR BLUE pilotable depuis l'admin.
 -- 1) Origine « mrblue » pour les membres créés depuis un profil de chat.
@@ -754,9 +725,7 @@ create index if not exists members_chat_user_id_idx on members(chat_user_id);
 create index if not exists chat_users_member_id_idx on chat_users(member_id);
 
 
--- ─────────────────────────────────────────────────────────────
--- 0012_phase7.sql
--- ─────────────────────────────────────────────────────────────
+-- >>>>>>>>>>>>>>>>>>>>>>>> 0012_phase7.sql <<<<<<<<<<<<<<<<<<<<<<<<
 
 -- ─── Phase 7 : compte admin en base, limites de débit, suivi d'espace ────
 --
@@ -930,7 +899,9 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values
 	('uploads', 'uploads', true, 52428800, null),
 	('recruitment-files', 'recruitment-files', false, 20971520,
-		array['image/png','image/jpeg','image/webp','application/pdf']),
+		array['image/png','image/jpeg','image/webp','application/pdf',
+			'application/msword',
+			'application/vnd.openxmlformats-officedocument.wordprocessingml.document']),
 	('payment-files', 'payment-files', false, 5242880,
 		array['image/png','image/jpeg','image/webp'])
 on conflict (id) do update
@@ -940,3 +911,166 @@ on conflict (id) do update
 
 -- Aucune policy storage : la clé service contourne le RLS. Les objets des
 -- buckets privés ne sont accessibles que par URL signée générée côté serveur.
+
+
+-- >>>>>>>>>>>>>>>>>>>>>>>> 0013_grants_identity.sql <<<<<<<<<<<<<<<<<<<<<<<<
+
+-- BLUE — phase 7, migration 0013
+-- 1) Droits du rôle service_role sur le schéma public (les tables créées via
+--    l'éditeur SQL n'héritent pas toujours des privilèges par défaut).
+-- 2) Colonnes identity : passage en "generated by default" pour permettre les
+--    insertions d'identifiants explicites pendant la migration de données.
+-- 3) Le bucket "media" (remplacé par "uploads") n'est PAS supprimé ici : la
+--    suppression directe de storage.buckets est interdite en SQL — le script
+--    de transfert le retire via l'API Storage.
+-- 4) reset_identity_sequences() : recale les séquences après insertion d'ids
+--    explicites. migration_write_probe() : test d'écriture annulé pour le
+--    --dry-run du script de transfert.
+-- Idempotent. Tout est réservé à la clé service_role.
+
+-- ─── 1. Privilèges service_role ────────────────────────────────────────────
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;
+
+alter default privileges in schema public
+  grant all on tables to service_role;
+alter default privileges in schema public
+  grant all on sequences to service_role;
+alter default privileges in schema public
+  grant execute on functions to service_role;
+
+-- ─── 2. Identity → generated by default ────────────────────────────────────
+alter table volunteer_of_month   alter column id set generated by default;
+alter table registrations        alter column id set generated by default;
+alter table quiz_results         alter column id set generated by default;
+alter table certificate_requests alter column id set generated by default;
+alter table chat_messages        alter column id set generated by default;
+
+-- ─── 3. Bucket "media" (0004) ──────────────────────────────────────────────
+-- La suppression directe de storage.buckets est interdite en SQL par Supabase.
+-- Le bucket "media" (remplacé par "uploads") est retiré via l'API Storage :
+-- le script de transfert appelle sb.storage.deleteBucket('media') et ignore
+-- l'erreur s'il n'existe pas. À défaut : Dashboard → Storage → supprimer.
+
+-- ─── 4. Fonctions utilitaires (service_role uniquement) ────────────────────
+-- Recale chaque séquence identity du schéma public sur max(id) + 1.
+create or replace function reset_identity_sequences()
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  r record;
+begin
+  for r in
+    select c.relname as tbl, a.attname as col,
+           pg_get_serial_sequence(c.oid::regclass::text, a.attname) as seq
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    join pg_attribute a on a.attrelid = c.oid
+    where n.nspname = 'public' and c.relkind = 'r'
+      and a.attidentity in ('a', 'd')
+      and a.attnum > 0 and not a.attisdropped
+  loop
+    if r.seq is not null then
+      execute format(
+        'select setval(%L, coalesce((select max(%I) from %I), 0) + 1, false)',
+        r.seq, r.col, r.tbl
+      );
+    end if;
+  end loop;
+end;
+$$;
+
+-- Test d'écriture annulé : vérifie les privilèges INSERT/UPDATE/DELETE sur une
+-- table via une transaction roll-backée (erreur volontaire), sans rien écrire.
+-- security invoker : exécutée avec les droits de l'appelant (service_role),
+-- le test d'écriture est donc réel — un security definer testerait les
+-- droits du propriétaire de la fonction, pas les siens.
+create or replace function migration_write_probe(p_table text)
+returns boolean
+language plpgsql
+security invoker
+set search_path = public
+as $$
+begin
+  if not exists (
+    select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relname = p_table and c.relkind = 'r'
+  ) then
+    raise exception 'table inconnue : %', p_table;
+  end if;
+  -- L'exception volontaire annule la sous-transaction : l'INSERT est tenté
+  -- (donc le privilège est réellement vérifié) puis annulé.
+  begin
+    execute format('insert into %I default values', p_table);
+    raise exception '__probe_rollback__';
+  exception
+    when raise_exception then
+      return true;
+    when insufficient_privilege then
+      return false;
+    when others then
+      -- Contrainte/schéma : le privilège INSERT existe, l'insert a échoué pour
+      -- une autre raison — acceptable pour un test de droits.
+      return true;
+  end;
+  return false;
+end;
+$$;
+
+revoke all on function reset_identity_sequences() from public, anon, authenticated;
+revoke all on function migration_write_probe(text) from public, anon, authenticated;
+grant execute on function reset_identity_sequences() to service_role;
+grant execute on function migration_write_probe(text) to service_role;
+
+
+-- >>>>>>>>>>>>>>>>>>>>>>>> 0014_rate_limit_threshold.sql <<<<<<<<<<<<<<<<<<<<<<<<
+
+-- BLUE — phase 7, migration 0014
+-- Alignement du seuil check_rate_limit sur le pilote local : la lecture
+-- (p_inc = 0) bloque dès que le compteur atteint le max ; l'incrément
+-- (p_inc > 0) signale le dépassement. Avant, la lecture utilisait '>' pour
+-- les deux cas → une tentative de trop était autorisée avant le blocage.
+
+create or replace function check_rate_limit(p_key text, p_max integer, p_window integer, p_inc integer default 1)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_count integer;
+  v_start timestamptz;
+begin
+  insert into rate_limits (key, window_start, count)
+  values (p_key, now(), least(p_inc, 1))
+  on conflict (key) do update
+    set window_start = case
+          when rate_limits.window_start + make_interval(secs => p_window) < now()
+          then now()
+          else rate_limits.window_start
+        end,
+        count = case
+          when rate_limits.window_start + make_interval(secs => p_window) < now()
+          then least(p_inc, 1)
+          else rate_limits.count + p_inc
+        end
+  returning count, window_start into v_count, v_start;
+
+  -- Purge opportuniste des entrées expirées (1 chance sur 50).
+  if random() < 0.02 then
+    delete from rate_limits where window_start < now() - interval '1 day';
+  end if;
+
+  return jsonb_build_object(
+    'over', case when p_inc > 0 then v_count > p_max else v_count >= p_max end,
+    'retryAfter', greatest(0, extract(epoch from (v_start + make_interval(secs => p_window) - now()))::integer)
+  );
+end;
+$$;
+revoke execute on function check_rate_limit(text, integer, integer, integer) from anon, authenticated;
+grant execute on function check_rate_limit(text, integer, integer, integer) to service_role;

@@ -1,6 +1,8 @@
 -- Migration 0008 : Recrutement (formulaires, candidatures, clics sur boutons-liens)
 -- Phase 4 du chantier BLUE — pilote supabase préparé pour la phase 7.
 
+create extension if not exists citext;
+
 create table if not exists recruitment_forms (
   id                  uuid primary key default gen_random_uuid(),
   slug                text not null unique,
