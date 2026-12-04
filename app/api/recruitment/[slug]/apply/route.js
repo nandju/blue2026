@@ -51,7 +51,7 @@ export const POST = apiHandler(async (req, ctx) => {
 	const status = computeStatus(form, form.submissionCount || 0);
 	if (!canApply(status)) throw new ForbiddenError(closedMessage(form, status));
 
-	const rate = checkSubmissionAllowed(ip);
+	const rate = await checkSubmissionAllowed(ip);
 	if (!rate.allowed) {
 		throw new ConflictError(`Trop d'envois. Réessayez dans ${Math.ceil(rate.retryAfterSeconds / 60)} minute(s).`);
 	}
@@ -83,21 +83,37 @@ export const POST = apiHandler(async (req, ctx) => {
 		throw new BadRequestError(first?.message || "Réponses invalides.");
 	}
 
-	// Champs fichier obligatoires présents ?
+	// Champs fichier obligatoires présents ? (multipart ou déjà déposé en
+	// storage via URL signée — filemeta_<id>)
 	for (const f of fields) {
-		if (f.type === "file" && f.required && !(formData.get(`file_${f.id}`) instanceof File)) {
+		if (f.type !== "file" || !f.required) continue;
+		if (!(formData.get(`file_${f.id}`) instanceof File) && !formData.get(`filemeta_${f.id}`)) {
 			throw new BadRequestError(`${f.label} est obligatoire`);
 		}
 	}
 
-	recordSubmission(ip);
+	await recordSubmission(ip);
 
-	// Stockage des fichiers dans data/recruitment-files/ (privé).
+	// Stockage des fichiers (bucket privé recruitment-files / disque local).
 	const fileMeta = {};
 	for (const f of fields) {
 		if (f.type !== "file") continue;
+		const metaJson = formData.get(`filemeta_${f.id}`);
 		const file = formData.get(`file_${f.id}`);
-		if (file instanceof File) {
+		if (typeof metaJson === "string" && metaJson) {
+			// Fichier déjà envoyé directement vers Storage (URL signée).
+			let meta;
+			try {
+				meta = JSON.parse(metaJson);
+			} catch {
+				throw new BadRequestError(`${f.label} : métadonnées illisibles.`);
+			}
+			const storagePath = await recruitment.commitFile(meta.storagePath);
+			const maxBytes = Math.min((f.maxSizeMb || 5) * MB, 50 * MB);
+			if (Number(meta.size) > maxBytes) throw new BadRequestError(`${f.label} : fichier trop volumineux.`);
+			fileMeta[f.id] = { name: String(meta.name || "fichier").slice(0, 200), size: Number(meta.size) || null, mime: String(meta.mime || ""), storagePath };
+			parsed.data[f.id] = fileMeta[f.id];
+		} else if (file instanceof File) {
 			fileMeta[f.id] = await validateAndStoreFile(file, f, `${Date.now()}`);
 			parsed.data[f.id] = fileMeta[f.id];
 		}

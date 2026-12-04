@@ -1,25 +1,23 @@
 "use client";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import Icon from "@/components/ui/Icon";
 import { motion } from "framer-motion";
-import { generateCourseFromPdf } from "@/lib/store";
+import { generateCoursePlan, generateCourseStep } from "@/lib/store";
 import { UPLOAD_LIMITS, formatBytes } from "@/lib/uploadLimits";
 import { inputCls, labelCls, btnPrimary, btnSecondary } from "@/components/admin/ui";
 
-const STEPS = ["Téléversement", "Lecture du document", "Génération", "Terminé"];
-
-// « Créer depuis un PDF » : envoi du document + options, puis la formation
-// est créée en brouillon par /api/admin/courses/generate.
+// « Créer depuis un PDF » : la génération est découpée en étapes courtes
+// (plan → un module par requête → quiz → assemblage) pour respecter la limite
+// de durée des fonctions Vercel. Chaque étape est relançable isolément.
 export default function GenerateFromPdf({ onDone, onClose }) {
 	const [file, setFile] = useState(null);
 	const [options, setOptions] = useState({ modules: "auto", questions: 10, level: "Débutant", audience: "", lang: "français" });
-	const [step, setStep] = useState(0); // index dans STEPS
+	const [gen, setGen] = useState(null); // { storagePath, originalName, plan, provider, model, sections: [], quiz }
+	const [stepIndex, setStepIndex] = useState(0); // 0=plan, 1..n=modules, n+1=quiz, n+2=finish
+	const [failedStep, setFailedStep] = useState(null);
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState("");
 	const inputRef = useRef(null);
-	const timers = useRef([]);
-
-	useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
 	const pick = (f) => {
 		setError("");
@@ -35,25 +33,57 @@ export default function GenerateFromPdf({ onDone, onClose }) {
 		setFile(f);
 	};
 
-	const submit = async () => {
-		if (!file || busy) return;
+	// Exécute l'étape `idx` : 0=plan, 1..n=modules, n+1=quiz, n+2=assemblage.
+	const runStep = async (g, idx) => {
+		if (idx === 0) {
+			const res = await generateCoursePlan(file, options);
+			return { ...g, ...res, sections: [], quiz: null };
+		}
+		const n = g.plan.modules.length;
+		if (idx <= n) {
+			const res = await generateCourseStep({ step: "module", storagePath: g.storagePath, plan: g.plan, index: idx - 1, options });
+			const sections = [...g.sections];
+			sections[idx - 1] = res.section;
+			return { ...g, sections };
+		}
+		if (idx === n + 1) {
+			const res = await generateCourseStep({ step: "quiz", storagePath: g.storagePath, plan: g.plan, options });
+			return { ...g, quiz: res.quiz };
+		}
+		const res = await generateCourseStep({
+			step: "finish", storagePath: g.storagePath, originalName: g.originalName,
+			plan: g.plan, sections: g.sections, quiz: g.quiz || [],
+			provider: g.provider, model: g.model, options,
+		});
+		return { ...g, course: res.course };
+	};
+
+	// Enchaîne les étapes à partir de `startIdx`, s'arrête au premier échec.
+	const runFrom = async (g, startIdx) => {
 		setBusy(true);
 		setError("");
-		setStep(0);
-		// Étapes indicatives pendant l'appel unique (le serveur fait tout).
-		timers.current = [1200, 4000].map((ms, i) => setTimeout(() => setStep(i + 1), ms));
+		setFailedStep(null);
+		let current = startIdx;
 		try {
-			const res = await generateCourseFromPdf(file, options);
-			setStep(3);
-			setTimeout(() => onDone(res), 600);
+			let cur = g;
+			const total = (cur.plan?.modules.length || 0) + 2;
+			for (let i = startIdx; i <= total; i++) {
+				current = i;
+				setStepIndex(i);
+				cur = await runStep(cur, i);
+				setGen({ ...cur });
+			}
+			setTimeout(() => onDone({ course: cur.course, provider: cur.provider, model: cur.model }), 600);
 		} catch (e) {
-			setError(e.message || "La génération a échoué.");
-			setStep(0);
+			setError(e.message || "L'étape a échoué.");
+			setFailedStep(current);
 		} finally {
-			timers.current.forEach(clearTimeout);
 			setBusy(false);
 		}
 	};
+
+	const submit = () => file && !busy && runFrom(gen || {}, 0);
+	const retryStep = () => failedStep !== null && !busy && runFrom(gen, failedStep);
 
 	return (
 		<motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
@@ -122,18 +152,33 @@ export default function GenerateFromPdf({ onDone, onClose }) {
 				) : (
 					<div className="py-6">
 						<div className="space-y-3 max-w-xs mx-auto">
-							{STEPS.map((s, i) => (
-								<div key={s} className={`flex items-center gap-3 text-sm ${i < step ? "text-[#0a8f78]" : i === step ? "text-[#0D6EBB] font-semibold" : "text-gray-300"}`}>
-									<span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs border-2 ${i < step ? "border-[#0a8f78] bg-[rgba(13,189,159,0.1)]" : i === step ? "border-[#0D6EBB]" : "border-gray-200"}`}>
-										{i < step ? <Icon name="check" size={14} /> : i + 1}
-									</span>
-									{s}
-									{i === step && <span className="ml-auto w-4 h-4 rounded-full border-2 border-[#0D6EBB] border-t-transparent animate-spin" />}
-								</div>
-							))}
+							{(() => {
+								const moduleCount = gen?.plan?.modules?.length || 0;
+								const labels = [
+									"Lecture du PDF et plan de la formation",
+									...Array.from({ length: moduleCount }, (_, i) => `Module ${i + 1} : ${gen.plan.modules[i]?.title || ""}`),
+									"Quiz final",
+									"Enregistrement du brouillon",
+								];
+								return labels.map((s, i) => (
+									<div key={s} className={`flex items-center gap-3 text-sm ${i < stepIndex ? "text-[#0a8f78]" : i === stepIndex ? "text-[#0D6EBB] font-semibold" : "text-gray-300"}`}>
+										<span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs border-2 shrink-0 ${i < stepIndex ? "border-[#0a8f78] bg-[rgba(13,189,159,0.1)]" : i === stepIndex ? "border-[#0D6EBB]" : "border-gray-200"}`}>
+											{i < stepIndex ? <Icon name="check" size={14} /> : i + 1}
+										</span>
+										<span className="truncate">{s}</span>
+										{i === stepIndex && busy && <span className="ml-auto w-4 h-4 shrink-0 rounded-full border-2 border-[#0D6EBB] border-t-transparent animate-spin" />}
+										{i === failedStep && !busy && <span className="ml-auto text-red-500 text-xs shrink-0">échec</span>}
+									</div>
+								));
+							})()}
 						</div>
-						<p className="text-center text-xs text-gray-400 mt-6">La génération peut prendre jusqu&apos;à une minute.</p>
 						{error && <p className="text-sm text-red-500 bg-red-50 rounded-xl px-4 py-2 mt-4" role="alert">{error}</p>}
+						{failedStep !== null && !busy && (
+							<button type="button" onClick={retryStep} className={`${btnSecondary} w-full mt-4`}>
+								<Icon name="rotate-ccw" size={14} className="inline-block align-[-0.15em] mr-1" /> Réessayer cette étape
+							</button>
+						)}
+						<p className="text-center text-xs text-gray-400 mt-4">Chaque étape est une requête séparée — en cas d&apos;échec, vous pouvez la relancer sans tout recommencer.</p>
 					</div>
 				)}
 			</motion.div>

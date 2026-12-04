@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import Icon from "@/components/ui/Icon";
 import { submitApplication } from "@/lib/store";
+import { uploadPublicFile } from "@/lib/client/publicUpload";
 import { isValidCiPhone, DISPLAY_ONLY_TYPES, FILE_KINDS, fmtDateTime } from "@/lib/recruitmentModel";
 
 const inputCls =
@@ -83,7 +84,14 @@ export default function DynamicForm({ form, mode = "public", submitLabel = "Envo
 			const fd = new FormData();
 			fd.set("answers", JSON.stringify(values));
 			fd.set("website", honeypot); // piège invisible anti-spam
-			for (const [fid, file] of Object.entries(files)) if (file) fd.set(`file_${fid}`, file);
+			for (const [fid, file] of Object.entries(files)) {
+				if (!file) continue;
+				// Envoi signé direct vers le stockage si disponible (Supabase) ;
+				// sinon la pièce part en multipart comme avant.
+				const meta = await uploadPublicFile("recruitment", file);
+				if (meta) fd.set(`filemeta_${fid}`, JSON.stringify(meta));
+				else fd.set(`file_${fid}`, file);
+			}
 			const res = await submitApplication(form.slug, fd);
 			setDone(res);
 			onDone?.(res);

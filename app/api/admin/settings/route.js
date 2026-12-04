@@ -19,6 +19,7 @@ const SETTING_LABELS = {
   payments: "Paiements Mobile Money",
   ai: "Réglages IA (génération)",
   mrblue: "MR BLUE",
+  storage: "Quotas de stockage",
 };
 
 // Module du journal selon le réglage modifié.

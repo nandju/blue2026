@@ -14,7 +14,7 @@ const EXT_BY_MIME = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "we
 // capture facultative (image ≤ 5 Mo, stockage privé), vérification par l'admin.
 export const POST = apiHandler(async (req) => {
 	const ip = getClientIp(req);
-	const check = checkSubmissionAllowed(ip);
+	const check = await checkSubmissionAllowed(ip);
 	if (!check.allowed) {
 		return NextResponse.json(
 			{ error: `Trop d'envois. Réessayez dans ${Math.ceil(check.retryAfterSeconds / 60)} minutes.` },
@@ -52,6 +52,24 @@ export const POST = apiHandler(async (req) => {
 	// Capture facultative : image réelle ≤ 5 Mo, stockage privé.
 	let screenshot = null;
 	const file = form.get("screenshot");
+	// Capture déjà déposée dans le bucket privé via URL signée (Supabase) ?
+	const metaJson = form.get("screenshotMeta");
+	if (typeof metaJson === "string" && metaJson && !file) {
+		let meta;
+		try {
+			meta = JSON.parse(metaJson);
+		} catch {
+			throw new BadRequestError("Métadonnées de la capture illisibles.");
+		}
+		if (Number(meta.size) > MAX_SCREENSHOT) {
+			return NextResponse.json({ error: "La capture dépasse 5 Mo." }, { status: 400 });
+		}
+		if (!IMAGE_MIMES.has(String(meta.mime || ""))) {
+			throw new BadRequestError("La capture doit être une image (PNG, JPEG ou WebP).");
+		}
+		screenshot = await payments.commitScreenshot(meta.storagePath);
+	}
+
 	if (file && file.size > 0) {
 		if (file.size > MAX_SCREENSHOT) {
 			return NextResponse.json({ error: "La capture dépasse 5 Mo." }, { status: 400 });
@@ -64,7 +82,7 @@ export const POST = apiHandler(async (req) => {
 		screenshot = await payments.saveScreenshot({ ext: EXT_BY_MIME[mime], buffer });
 	}
 
-	recordSubmission(ip);
+	await recordSubmission(ip);
 	const created = await payments.create({
 		...data,
 		courseTitle: course.title,

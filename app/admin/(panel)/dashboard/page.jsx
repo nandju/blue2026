@@ -28,6 +28,7 @@ export default function AdminDashboardPage() {
   const [stats, setStats] = useState(null);
   const [pending, setPending] = useState(null);
   const [activities, setActivities] = useState([]);
+  const [storage, setStorage] = useState(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -36,6 +37,7 @@ export default function AdminDashboardPage() {
       .then((reqs) => setPending(reqs.filter((r) => r.status === "pending").length))
       .catch(() => setPending(null));
     getActivityLogs({ pageSize: 6 }).then((r) => setActivities(r.items || [])).catch(() => {});
+    fetch("/api/admin/storage", { credentials: "include" }).then((r) => (r.ok ? r.json() : null)).then(setStorage).catch(() => {});
   }, []);
 
   return (
@@ -59,6 +61,8 @@ export default function AdminDashboardPage() {
         <StatCard label="Prochaine clôture" value={stats?.recruitment?.nextClosing ? new Date(stats.recruitment.nextClosing).toLocaleDateString("fr-FR") : "—"} icon="calendar-days" color="#f59e0b" href="/admin/recrutement" />
         <StatCard label="Membres" value={stats?.members} icon="id-card" href="/admin/membres" />
         <StatCard label="Paiements en attente" value={stats?.pendingPayments} icon="credit-card" color="#f59e0b" href="/admin/formations?onglet=paiements" />
+        <StatCard label="Espace Supabase" value={storage ? `${storage.worstPct} %` : undefined} icon="hard-drive"
+          color={!storage ? "#0D6EBB" : storage.worstPct > 90 ? "#ef4444" : storage.worstPct >= 70 ? "#f59e0b" : "#0DBD9F"} href="/admin/stockage" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

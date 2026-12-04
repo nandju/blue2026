@@ -8,6 +8,30 @@ import { SiteLogo } from "@/components/BrandLogo";
 import { shortName } from "@/components/admin/ui";
 import { AdminSessionContext as SessionContext, ADMIN_NAV_ITEMS as NAV_ITEMS } from "@/components/admin/AdminSessionContext";
 
+// Bandeau global : alerte quand l'espace Supabase approche du quota
+// (orange ≥ 80 %, rouge ≥ 95 %). Résultat servi depuis le cache 10 min.
+function StorageAlertBanner() {
+  const [status, setStatus] = useState(null);
+  useEffect(() => {
+    fetch("/api/admin/storage", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then(setStatus)
+      .catch(() => {});
+  }, []);
+  if (!status?.alert) return null;
+  const critical = status.alert === "critical";
+  return (
+    <Link href="/admin/stockage"
+      className={`mb-4 flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold border ${
+        critical ? "bg-red-50 border-red-200 text-red-700" : "bg-amber-50 border-amber-200 text-amber-800"
+      }`}>
+      <Icon name="alert-triangle" size={18} />
+      Espace de stockage presque plein : {status.worstPct} %. Libérer de l'espace
+      <Icon name="arrow-right" size={15} className="ml-auto" />
+    </Link>
+  );
+}
+
 export default function AdminPanelLayout({ children }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -90,6 +114,7 @@ export default function AdminPanelLayout({ children }) {
           </header>
 
           <main className="flex-1 p-4 md:p-6">
+            {session && <StorageAlertBanner />}
             {session ? children : (
               <div className="flex items-center justify-center py-24">
                 <div className="w-10 h-10 rounded-full border-4 border-[#0D6EBB] border-t-transparent animate-spin" />

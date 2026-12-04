@@ -67,8 +67,10 @@ export const POST = apiHandler(async (req) => {
   // Limite de débit (le mode test admin est exempt).
   if (!test) {
     const ip = getClientIp(req);
-    const checks = [rateLimitHit(`chat:ip:${ip}`, CHAT_LIMIT)];
-    if (sessionId) checks.push(rateLimitHit(`chat:sess:${sessionId}`, CHAT_LIMIT));
+    const checks = await Promise.all([
+      rateLimitHit(`chat:ip:${ip}`, CHAT_LIMIT),
+      ...(sessionId ? [rateLimitHit(`chat:sess:${sessionId}`, CHAT_LIMIT)] : []),
+    ]);
     if (checks.some((c) => !c.allowed)) {
       return textResponse("Vous envoyez beaucoup de messages, réessayez dans quelques minutes. 🙏");
     }

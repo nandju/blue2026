@@ -103,3 +103,25 @@ Filtrez par personne, module ou date ; exportez en CSV si besoin.
   est automatique).
 - **J'ai supprimé quelque chose par erreur** → le webmaster peut
   retrouver l'action dans le Journal.
+
+## Espace de stockage et nettoyage (Admin → Stockage)
+
+Quand le site est branché sur Supabase, l'espace n'est pas illimité
+(500 Mo de base + 1 Go de fichiers sur le plan gratuit).
+
+- **Vue d'ensemble** : deux jauges (base de données, fichiers) passent du
+  vert à l'orange (70 %) puis au rouge (90 %). En dessous, le détail par
+  table et par espace de fichiers, et l'historique sur 90 jours avec une
+  estimation de la date de saturation. Le bouton *Actualiser* relance le
+  calcul (mis en cache 10 minutes).
+- **Bandeau d'alerte** : au-dessus de 80 %, un bandeau orange apparaît en
+  haut de toutes les pages de l'admin (rouge au-dessus de 95 %).
+- **Libérer de l'espace** : chaque outil affiche d'abord un *aperçu*
+  (nombre d'éléments, espace libéré, liste détaillée) avant toute
+  suppression. Les grosses purges demandent de taper « SUPPRIMER » et
+  certaines imposent un export CSV préalable (journal des connexions).
+  Jamais proposés à la suppression : membres, paiements, certificats,
+  formations publiées, contenu du site, réglages.
+- **Sécurité du compte** (Webmaster) : changement de mot de passe et
+  d'adresse e-mail de connexion, déconnexion de toutes les sessions
+  (utile quand quelqu'un quitte l'ONG).

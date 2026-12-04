@@ -1,4 +1,4 @@
-import { media } from "@/lib/data";
+import { media, dataDriver } from "@/lib/data";
 
 // Sert les fichiers téléversés (mode local). Nécessaire car Next.js ne sert
 // en production que les fichiers présents dans public/ au moment du build.
@@ -15,7 +15,15 @@ const CONTENT_TYPES = {
 
 export async function GET(req, { params }) {
   const { path } = await params;
-  const file = await media.openFile((path || []).join("/"), req.headers.get("range"));
+  const rel = (path || []).join("/");
+
+  // Mode supabase : le bucket "uploads" est public — redirection directe.
+  if (dataDriver === "supabase" && media.getPublicUrl) {
+    const target = media.getPublicUrl(rel);
+    if (target) return Response.redirect(target, 302);
+  }
+
+  const file = await media.openFile(rel, req.headers.get("range"));
   if (!file) return new Response("Fichier introuvable", { status: 404 });
   if (file.unsatisfiable) {
     return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${file.size}` } });

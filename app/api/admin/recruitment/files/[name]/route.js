@@ -1,17 +1,26 @@
 import { BadRequestError, NotFoundError } from "@/lib/data";
+import { dataDriver, recruitment } from "@/lib/data";
 import { requireAdmin } from "@/lib/apiAuth";
 import { apiHandler } from "@/lib/apiHandler";
-import { filesPathOf } from "@/lib/data/local/recruitment";
 import { createReadStream } from "node:fs";
 import fs from "node:fs/promises";
 import { Readable } from "node:stream";
 
-// Sert une pièce jointe de candidature — admin uniquement (les fichiers sont
-// stockés dans data/recruitment-files/, jamais dans public/).
+// Sert une pièce jointe de candidature — admin uniquement.
+// Mode supabase : redirection vers une URL signée de 5 minutes (bucket privé).
+// Mode local : lecture depuis data/recruitment-files/ (hors public/).
 export const GET = apiHandler(async (req, ctx) => {
 	const unauthorized = await requireAdmin();
 	if (unauthorized) return unauthorized;
 	const { name } = await ctx.params;
+
+	if (dataDriver === "supabase") {
+		const url = await recruitment.fileSignedUrl(name);
+		if (!url) throw new NotFoundError("Fichier introuvable.");
+		return Response.redirect(url, 302);
+	}
+
+	const { filesPathOf } = await import("@/lib/data/local/recruitment");
 	const abs = filesPathOf(name);
 	if (!abs) throw new BadRequestError("Nom de fichier invalide.");
 

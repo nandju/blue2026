@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { getDepartmentsSetting, saveDepartmentsSetting, getAdminSettings, saveSiteSetting } from "@/lib/store";
+import { getDepartmentsSetting, saveDepartmentsSetting, getAdminSettings, saveSiteSetting, getAdminAccount, adminAccountAction } from "@/lib/store";
 import LastModified from "@/components/admin/LastModified";
 import MoveButtons, { moveItem } from "@/components/admin/MoveButtons";
 import MediaPicker from "@/components/admin/MediaPicker";
@@ -464,6 +464,156 @@ function ColorsEditor({ entry, onSaved }) {
 	);
 }
 
+// ─── Sécurité du compte (complément phase 7) ────────────────────────────────
+
+function passwordStrength(pwd) {
+	if (!pwd) return { score: 0, label: "" };
+	let score = 0;
+	if (pwd.length >= 10) score++;
+	if (pwd.length >= 14) score++;
+	if (/[a-z]/.test(pwd) && /[A-Z]/.test(pwd)) score++;
+	if (/\d/.test(pwd)) score++;
+	if (/[^A-Za-z0-9]/.test(pwd)) score++;
+	const labels = ["Très faible", "Faible", "Moyen", "Correct", "Fort", "Très fort"];
+	return { score, label: labels[score] };
+}
+
+const STRENGTH_COLORS = ["#ef4444", "#ef4444", "#f59e0b", "#f59e0b", "#0DBD9F", "#0DBD9F"];
+
+function AccountSecurityPanel() {
+	const [account, setAccount] = useState(null);
+	const [currentPassword, setCurrentPassword] = useState("");
+	const [newPassword, setNewPassword] = useState("");
+	const [confirmPassword, setConfirmPassword] = useState("");
+	const [newEmail, setNewEmail] = useState("");
+	const [busy, setBusy] = useState(null); // "password" | "email" | "revoke"
+	const [message, setMessage] = useState(null);
+
+	useEffect(() => {
+		getAdminAccount()
+			.then((a) => {
+				setAccount(a);
+				setNewEmail(a.email || "");
+			})
+			.catch((e) => setMessage({ type: "error", text: e.message }));
+	}, []);
+
+	const run = async (kind, body, okText) => {
+		setBusy(kind);
+		setMessage(null);
+		try {
+			await adminAccountAction(body);
+			setMessage({ type: "ok", text: okText });
+			setCurrentPassword("");
+			setNewPassword("");
+			setConfirmPassword("");
+			return true;
+		} catch (e) {
+			setMessage({ type: "error", text: e.message });
+			return false;
+		} finally {
+			setBusy(null);
+		}
+	};
+
+	const changePassword = () => {
+		if (newPassword.length < 10) return setMessage({ type: "error", text: "Le nouveau mot de passe doit faire au moins 10 caractères." });
+		if (newPassword !== confirmPassword) return setMessage({ type: "error", text: "La confirmation ne correspond pas au nouveau mot de passe." });
+		run("password", { action: "password", currentPassword, newPassword }, "Mot de passe modifié. Les autres sessions ont été déconnectées.");
+	};
+
+	const changeEmail = () => {
+		if (!/^\S+@\S+\.\S+$/.test(newEmail)) return setMessage({ type: "error", text: "Adresse e-mail invalide." });
+		run("email", { action: "email", currentPassword, newEmail }, "Adresse e-mail de connexion modifiée.").then((ok) => ok && setAccount((a) => ({ ...a, email: newEmail.trim().toLowerCase() })));
+	};
+
+	const revoke = (keepCurrent) => {
+		const label = keepCurrent
+			? "Déconnecter toutes les autres sessions ? La vôtre restera active."
+			: "Déconnecter TOUTES les sessions, y compris la vôtre ? Vous devrez vous reconnecter.";
+		if (!confirm(label)) return;
+		run("revoke", { action: "revoke-sessions", keepCurrent }, "Sessions déconnectées.");
+	};
+
+	const strength = passwordStrength(newPassword);
+	const canSubmit = currentPassword.length > 0;
+
+	if (!account) return <div className="h-64 bg-white rounded-2xl animate-pulse" />;
+
+	return (
+		<div className="space-y-6">
+			<p className="text-sm text-gray-500">
+				Connexion actuelle : <span className="font-semibold text-gray-800">{account.email || "non configurée"}</span>
+				{account.source && (
+					<span className="ml-2 text-xs text-gray-400">
+						({account.source === "table" ? "identifiants enregistrés dans la base" : "identifiants des variables d'environnement"})
+					</span>
+				)}
+			</p>
+
+			<div>
+				<label className={labelCls}>Mot de passe actuel (requis pour toute modification)</label>
+				<input type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} autoComplete="current-password" className={inputCls} />
+			</div>
+
+			<div className="rounded-xl border border-[rgba(13,110,187,0.15)] bg-[#f7faff] p-4 space-y-3">
+				<p className="text-sm font-semibold text-gray-800">Changer le mot de passe</p>
+				<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+					<div>
+						<label className={labelCls}>Nouveau mot de passe (10 caractères min.)</label>
+						<input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" className={inputCls} />
+						{newPassword && (
+							<div className="mt-1.5">
+								<div className="h-1.5 rounded-full bg-gray-200 overflow-hidden">
+									<div className="h-full rounded-full transition-all" style={{ width: `${(strength.score / 5) * 100}%`, background: STRENGTH_COLORS[strength.score] }} />
+								</div>
+								<p className="text-[11px] mt-1" style={{ color: STRENGTH_COLORS[strength.score] }}>{strength.label}</p>
+							</div>
+						)}
+					</div>
+					<div>
+						<label className={labelCls}>Confirmer le nouveau mot de passe</label>
+						<input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} autoComplete="new-password" className={inputCls} />
+						{confirmPassword && newPassword !== confirmPassword && <p className="text-[11px] text-red-500 mt-1">Ne correspond pas</p>}
+					</div>
+				</div>
+				<button type="button" className={btnPrimary} disabled={!canSubmit || !newPassword || busy !== null} onClick={changePassword}>
+					{busy === "password" ? "Modification…" : "Modifier le mot de passe"}
+				</button>
+				<p className="text-[11px] text-gray-400">Changer le mot de passe déconnecte automatiquement toutes les autres sessions.</p>
+			</div>
+
+			<div className="rounded-xl border border-[rgba(13,110,187,0.15)] bg-[#f7faff] p-4 space-y-3">
+				<p className="text-sm font-semibold text-gray-800">Changer l'adresse e-mail de connexion</p>
+				<div>
+					<label className={labelCls}>Nouvelle adresse e-mail</label>
+					<input type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} className={inputCls} />
+				</div>
+				<button type="button" className={btnPrimary} disabled={!canSubmit || !newEmail.trim() || busy !== null} onClick={changeEmail}>
+					{busy === "email" ? "Modification…" : "Modifier l'adresse e-mail"}
+				</button>
+				<p className="text-[11px] text-gray-400">Aucun e-mail de confirmation n'est envoyé : le changement est immédiat.</p>
+			</div>
+
+			<div className="rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-3">
+				<p className="text-sm font-semibold text-gray-800">Sessions actives</p>
+				<p className="text-xs text-gray-500">Utile quand quelqu'un quitte l'ONG ou en cas de doute : coupe l'accès sur tous les appareils.</p>
+				<div className="flex flex-wrap gap-2">
+					<button type="button" className={btnSecondary} disabled={busy !== null} onClick={() => revoke(true)}>
+						Déconnecter les autres sessions
+					</button>
+					<button type="button" disabled={busy !== null} onClick={() => revoke(false)}
+						className="px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 text-white hover:bg-red-700 disabled:opacity-50">
+						{busy === "revoke" ? "Déconnexion…" : "Déconnecter toutes les sessions"}
+					</button>
+				</div>
+			</div>
+
+			{message && <p className={`text-sm ${message.type === "ok" ? "text-[#0DBD9F]" : "text-red-500"}`} role="status">{message.text}</p>}
+		</div>
+	);
+}
+
 // ─── Page ──────────────────────────────────────────────────────────────────
 
 export default function AdminWebmasterPage() {
@@ -506,6 +656,9 @@ export default function AdminWebmasterPage() {
 						<ColorsEditor entry={settings.colors} onSaved={onSaved} />
 					</SettingCard>
 					<DepartmentsEditor />
+					<SettingCard title="Sécurité du compte" description="Mot de passe, adresse e-mail de connexion et sessions actives du compte administrateur unique." showReset={false} entry={null}>
+						<AccountSecurityPanel />
+					</SettingCard>
 				</>
 			)}
 		</div>

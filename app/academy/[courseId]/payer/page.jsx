@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { getCourseAccess, getPaymentConfig, submitPayment } from "@/lib/store";
+import { uploadPublicFile } from "@/lib/client/publicUpload";
 import { useContent } from "@/components/SiteContentProvider";
 import MemberCta from "@/components/academy/MemberCta";
 import Icon from "@/components/ui/Icon";
@@ -54,7 +55,11 @@ export default function PayCoursePage() {
       const fd = new FormData();
       fd.append("courseId", courseId);
       for (const [k, v] of Object.entries(form)) fd.append(k, v);
-      if (file) fd.append("screenshot", file);
+      if (file) {
+        const meta = await uploadPublicFile("payment", file);
+        if (meta) fd.append("screenshotMeta", JSON.stringify(meta));
+        else fd.append("screenshot", file);
+      }
       const res = await submitPayment(fd);
       setDone(res);
     } catch (err) {

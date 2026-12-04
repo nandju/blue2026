@@ -16,5 +16,6 @@ export const ADMIN_NAV_ITEMS = [
   { href: "/admin/formations", label: "Formations", icon: "graduation-cap" },
   { href: "/admin/mr-blue", label: "MR BLUE", icon: "bot" },
   { href: "/admin/medias", label: "Médias", icon: "image" },
+  { href: "/admin/stockage", label: "Stockage", icon: "hard-drive" },
   { href: "/admin/journal", label: "Journal", icon: "scroll-text" },
 ];

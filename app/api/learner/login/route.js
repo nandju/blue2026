@@ -13,7 +13,7 @@ export const POST = apiHandler(async (req) => {
 	const { identifier, code } = await parseJson(req, learnerLoginSchema);
 	const ip = getClientIp(req);
 
-	const check = checkLearnerLoginAllowed(ip, identifier);
+	const check = await checkLearnerLoginAllowed(ip, identifier);
 	if (!check.allowed) {
 		return NextResponse.json(
 			{ error: `Trop de tentatives. Réessayez dans ${check.retryAfterSeconds} secondes.` },
@@ -23,7 +23,7 @@ export const POST = apiHandler(async (req) => {
 
 	const result = await members.verifyAccessCode(identifier, code);
 	if (!result.ok) {
-		const { blocked } = recordLearnerLoginFailure(ip, identifier);
+		const { blocked } = await recordLearnerLoginFailure(ip, identifier);
 		const msg =
 			result.reason === "disabled"
 				? "Cet accès a été désactivé. Contactez l'équipe BLUE."
@@ -34,7 +34,7 @@ export const POST = apiHandler(async (req) => {
 		);
 	}
 
-	resetLearnerLoginFailures(ip, identifier);
+	await resetLearnerLoginFailures(ip, identifier);
 	await setLearnerCookie(result.member);
 	const { accessCodeHash, ...member } = result.member;
 	return NextResponse.json({ member });

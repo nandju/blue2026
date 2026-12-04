@@ -38,7 +38,7 @@ export const POST = apiHandler(async (req) => {
   const department = body.department === OTHER_DEPARTMENT ? body.departmentOther.trim() : body.department;
   const identity = { name: body.name, department, email: body.email };
 
-  const limit = checkLoginAllowed(ip);
+  const limit = await checkLoginAllowed(ip);
   if (!limit.allowed) {
     const minutes = Math.ceil(limit.retryAfterSeconds / 60);
     await recordLogin({ ...identity, ...context, success: false, reason: "Trop de tentatives (blocage temporaire)" });
@@ -57,18 +57,18 @@ export const POST = apiHandler(async (req) => {
         { status: 503 }
       );
     }
-    const { remainingAttempts, blocked } = recordLoginFailure(ip);
+    const { blocked } = await recordLoginFailure(ip);
     return NextResponse.json(
       {
         error: blocked
           ? "Email ou mot de passe incorrect. Trop de tentatives : connexion bloquée pendant 15 minutes."
-          : `Email ou mot de passe incorrect. ${remainingAttempts} tentative${remainingAttempts > 1 ? "s" : ""} restante${remainingAttempts > 1 ? "s" : ""}.`,
+          : "Email ou mot de passe incorrect.",
       },
       { status: 401 }
     );
   }
 
-  resetLoginFailures(ip);
+  await resetLoginFailures(ip);
   const expiresAt = new Date(Date.now() + SESSION_MAX_AGE_SECONDS * 1000).toISOString();
   const login = await recordLogin({ ...identity, ...context, success: true, reason: null, expiresAt });
 

@@ -12,9 +12,12 @@ Site de l'ONG BLUE (Côte d'Ivoire). Next.js 15 (App Router), React 19, JavaScri
 | `pnpm build` | Build de production (+ sitemap via `postbuild`) — **vérification principale** |
 | `pnpm start` | Lancer le build de production |
 | `pnpm hash:password` | Générer `ADMIN_PASSWORD_HASH` (bcrypt) pour le compte admin |
-| `pnpm seed:admin` | Créer le compte admin en base (mode Supabase uniquement, phase 7) |
+| `pnpm seed:admin` | Créer le compte admin en base (mode Supabase uniquement) |
+| `pnpm migrate:local-to-supabase` | Transférer `data/` + uploads vers Supabase (`--dry-run` pour l'aperçu) |
+| `pnpm lint` | ESLint 9 (config flat `eslint.config.mjs`) |
 
-- `pnpm lint` ne fonctionne pas (ESLint 9 + `.eslintrc.json` hérité) ; le lint est ignoré au build.
+- Pas de suite de tests automatisés : vérifier avec `pnpm build`, puis tester les routes
+  (`curl`) et les parcours dans le navigateur.
 - Pas de suite de tests automatisés : vérifier avec `pnpm build`, puis tester les routes
   (`curl`) et les parcours dans le navigateur.
 
@@ -38,7 +41,9 @@ doit y être écrit avec `\$`. Sur Vercel, coller le hash brut.
   Aucun composant ni route n'appelle Supabase ou `fs` directement.
 - `DATA_DRIVER=local` (défaut) : JSON dans `data/`, fichiers téléversés dans `public/uploads/`
   (deux dossiers ignorés par git). Écritures atomiques et sérialisées par fichier.
-- `DATA_DRIVER=supabase` : squelette (`lib/data/supabase/`) qui lève « Non configuré — phase 7 ».
+- `DATA_DRIVER=supabase` : pilote complet `lib/data/supabase/` (Postgres via clé
+  service + Storage ; **pas de Supabase Auth**). Voir `docs/SUPABASE-SETUP.md` et
+  `docs/SUPABASE-SETUP.sql` (concat des migrations 0001→0012).
 - L'interface commune est listée dans `lib/data/interface.js` (vérifiée au démarrage en dev).
 - Amorçage : `lib/data/seed/*.json` (formations et bénévole du mois issus de `0001_init.sql`),
   `json/data.json` (projets). Utilisé quand le fichier de `data/` est absent.

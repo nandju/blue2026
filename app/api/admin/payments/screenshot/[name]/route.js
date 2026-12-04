@@ -1,17 +1,26 @@
 import { BadRequestError, NotFoundError } from "@/lib/data";
+import { dataDriver, payments } from "@/lib/data";
 import { requireAdmin } from "@/lib/apiAuth";
 import { apiHandler } from "@/lib/apiHandler";
-import { paymentFilePathOf } from "@/lib/data/local/payments";
 import { createReadStream } from "node:fs";
 import fs from "node:fs/promises";
 import { Readable } from "node:stream";
 
-// Sert une capture de paiement — admin uniquement (stockage privé dans
-// data/payment-files/, jamais dans public/).
+// Sert une capture de paiement — admin uniquement.
+// Mode supabase : redirection vers une URL signée de 5 minutes (bucket privé).
+// Mode local : lecture depuis data/payment-files/ (hors public/).
 export const GET = apiHandler(async (req, ctx) => {
 	const unauthorized = await requireAdmin();
 	if (unauthorized) return unauthorized;
 	const { name } = await ctx.params;
+
+	if (dataDriver === "supabase") {
+		const url = await payments.screenshotSignedUrl(name);
+		if (!url) throw new NotFoundError("Fichier introuvable.");
+		return Response.redirect(url, 302);
+	}
+
+	const { paymentFilePathOf } = await import("@/lib/data/local/payments");
 	const abs = paymentFilePathOf(name);
 	if (!abs) throw new BadRequestError("Nom de fichier invalide.");
 
