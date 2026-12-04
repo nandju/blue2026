@@ -1,41 +1,47 @@
 "use client";
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
-
-import Img404 from "@/public/ong_blue/images/illustrations/page-introuvable/404-erreur.png";
 
 export default function NotFound() {
 	return (
-		<div className="min-h-screen flex flex-col items-center justify-center px-6 py-24 bg-[#f4f9fd] text-center">
-			<div className="relative w-64 h-64 md:w-80 md:h-80">
-				<Image
-					src={Img404}
-					alt="Page introuvable"
-					fill
-					sizes="320px"
-					className="object-contain"
-					priority
-				/>
-			</div>
-			<h1 className="mt-6 text-3xl md:text-5xl font-bold text-[var(--color-dark)]">
-				Page introuvable
-			</h1>
-			<p className="mt-4 text-gray-600 max-w-md">
-				La page que vous recherchez n&apos;existe pas ou a été déplacée.
-				Revenons ensemble sur le droit chemin.
-			</p>
-			<div className="mt-8 flex flex-wrap justify-center gap-4">
-				<Link
-					href="/"
-					className="rounded-full bg-[var(--color-primary)] px-8 py-3 text-sm font-semibold text-white shadow-lg hover:bg-[var(--color-secondary)] transition-colors">
-					Retour à l&apos;accueil
-				</Link>
-				<button
-					onClick={() => window.history.back()}
-					className="rounded-full border-2 border-[var(--color-primary)] px-8 py-3 text-sm font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white transition-colors">
-					Page précédente
-				</button>
+		<div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#f4f9fd] px-4 py-16">
+			{/* Filigrane géant en arrière-plan */}
+			<span
+				aria-hidden="true"
+				className="pointer-events-none select-none absolute inset-0 flex items-center justify-center font-black tracking-tighter text-[clamp(14rem,42vw,34rem)] leading-none text-[var(--color-primary)]/5">
+				404
+			</span>
+
+			{/* 4 · 0 · 4 : le zéro devient le médaillon central */}
+			<div className="relative flex items-stretch justify-center w-full max-w-4xl">
+				<span className="self-center font-black leading-none text-[clamp(6rem,22vw,17rem)] text-[var(--color-navy)] select-none">
+					4
+				</span>
+
+				<div className="relative flex flex-col items-center justify-center self-center w-[clamp(10rem,26vw,20rem)] aspect-[3/4] rounded-[50%] bg-[var(--color-secondary)] px-[6%] text-center shadow-[0_24px_60px_-20px_rgba(7,58,99,0.45)]">
+					<h1 className="text-[clamp(1.1rem,2.6vw,1.9rem)] font-extrabold text-[var(--color-navy)] leading-tight">
+						oups,
+					</h1>
+					<p className="mt-[4%] text-[clamp(0.7rem,1.4vw,0.95rem)] font-medium text-[var(--color-navy)]/80 max-w-[85%]">
+						cette page est introuvable ou a été déplacée.
+					</p>
+					<div className="mt-[8%] flex flex-col items-center gap-2 w-full">
+						<Link
+							href="/"
+							className="rounded-full bg-[var(--color-navy)] px-7 py-2.5 text-[clamp(0.75rem,1.4vw,0.9rem)] font-semibold text-white shadow-md hover:bg-[var(--color-dark)] transition-colors">
+							Accueil
+						</Link>
+						<button
+							onClick={() => window.history.back()}
+							className="rounded-full bg-[var(--color-navy)]/15 px-7 py-2 text-[clamp(0.7rem,1.3vw,0.85rem)] font-semibold text-[var(--color-navy)] hover:bg-[var(--color-navy)]/25 transition-colors">
+							Retour
+						</button>
+					</div>
+				</div>
+
+				<span className="self-center font-black leading-none text-[clamp(6rem,22vw,17rem)] text-[var(--color-navy)] select-none">
+					4
+				</span>
 			</div>
 		</div>
 	);
